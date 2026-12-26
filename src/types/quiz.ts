@@ -5,6 +5,9 @@ export interface BaseQuestion {
   question: string;
   answer: string;
   options?: Record<string, string>;
+  reason?: string;
+  sourceLabel?: string;
+  type?: QuestionType;
 }
 
 export interface QuestionSet {
@@ -17,6 +20,7 @@ export interface QuestionSet {
 export interface KeyTerm {
   term: string;
   definition: string;
+  chapter?: string;
 }
 
 export interface Section {
@@ -41,4 +45,14 @@ export interface QuizData {
   title: string;
   total_pages: number;
   chapters: Chapter[];
+}
+
+export interface MistakeRecord {
+  id: string;
+  chapter: string;
+  type: QuestionType;
+  question: BaseQuestion;
+  userAnswer: string;
+  wrongCount: number;
+  updatedAt: string;
 }

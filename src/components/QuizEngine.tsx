@@ -7,18 +7,28 @@ import { ArrowLeft, CheckCircle2, XCircle, ChevronRight, RotateCcw } from 'lucid
 interface QuizEngineProps {
   title: string;
   subtitle: string;
-  type: QuestionType;
+  type: QuestionType | 'MIXED';
   instruction: string;
   questions: BaseQuestion[];
   onBack: () => void;
+  onRecordMistake?: (q: BaseQuestion, userAnswer: string, qType: QuestionType) => void;
 }
 
-function checkAnswerMatch(type: QuestionType, answer: string, givenRaw: string): boolean {
+function resolveQuestionType(fallbackType: QuestionType | 'MIXED', q: BaseQuestion): QuestionType {
+  if (q.type) return q.type;
+  if (fallbackType !== 'MIXED') return fallbackType;
+  if (q.options) return 'MULTIPLE_CHOICE';
+  const upper = (q.answer || '').trim().toUpperCase();
+  if (upper === 'TRUE' || upper === 'FALSE' || upper === 'TRUE/FALSE') return 'TRUE_OR_FALSE';
+  return 'FILL_IN_THE_BLANKS';
+}
+
+function checkAnswerMatch(qType: QuestionType, answer: string, givenRaw: string): boolean {
   const expected = (answer || '').trim().toLowerCase();
   const given = (givenRaw || '').trim().toLowerCase();
   if (!given) return false;
 
-  if (type === 'FILL_IN_THE_BLANKS') {
+  if (qType === 'FILL_IN_THE_BLANKS') {
     const parts = expected.split('/').map((s) => s.replace(/[()]/g, '').trim());
     return parts.some((p) => p.length > 0 && (given === p || (p.length > 2 && given.includes(p))));
   }
@@ -33,6 +43,7 @@ export default function QuizEngine({
   instruction,
   questions,
   onBack,
+  onRecordMistake,
 }: QuizEngineProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswer, setUserAnswer] = useState('');
@@ -43,19 +54,21 @@ export default function QuizEngine({
   const [history, setHistory] = useState<{ q: BaseQuestion; user: string; ok: boolean }[]>([]);
 
   const currentQ = questions[currentIndex];
-  const progress = questions.length > 0 ? ((currentIndex + (isSubmitted ? 1 : 0)) / questions.length) * 100 : 0;
+  const activeType: QuestionType = currentQ ? resolveQuestionType(type, currentQ) : 'MULTIPLE_CHOICE';
+  const progress =
+    questions.length > 0 ? ((currentIndex + (isSubmitted ? 1 : 0)) / questions.length) * 100 : 0;
 
   const isCorrect = useMemo(() => {
     if (!isSubmitted || !currentQ) return false;
-    const given = type === 'FILL_IN_THE_BLANKS' ? userAnswer : selectedOption || '';
-    return checkAnswerMatch(type, currentQ.answer, given);
-  }, [isSubmitted, currentQ, type, userAnswer, selectedOption]);
+    const given = activeType === 'FILL_IN_THE_BLANKS' ? userAnswer : selectedOption || '';
+    return checkAnswerMatch(activeType, currentQ.answer, given);
+  }, [isSubmitted, currentQ, activeType, userAnswer, selectedOption]);
 
   const handleCheck = (overrideVal?: string) => {
     const val =
       overrideVal !== undefined
         ? overrideVal
-        : type === 'FILL_IN_THE_BLANKS'
+        : activeType === 'FILL_IN_THE_BLANKS'
         ? userAnswer
         : selectedOption || '';
     if (!val.trim() || !currentQ) return;
@@ -63,8 +76,12 @@ export default function QuizEngine({
     if (overrideVal !== undefined) setSelectedOption(overrideVal);
     setIsSubmitted(true);
 
-    const ok = checkAnswerMatch(type, currentQ.answer, val);
-    if (ok) setScore((s) => s + 1);
+    const ok = checkAnswerMatch(activeType, currentQ.answer, val);
+    if (ok) {
+      setScore((s) => s + 1);
+    } else if (onRecordMistake) {
+      onRecordMistake(currentQ, val, activeType);
+    }
     setHistory((h) => [...h, { q: currentQ, user: val, ok }]);
   };
 
@@ -95,6 +112,7 @@ export default function QuizEngine({
         <div className="ios-surface p-6 sm:p-8 text-center space-y-4">
           <p className="text-sm text-[var(--ios-text-secondary)]">No questions found in this set.</p>
           <button
+            type="button"
             onClick={onBack}
             className="px-5 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs font-semibold active:scale-95 transition"
           >
@@ -120,12 +138,14 @@ export default function QuizEngine({
 
           <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
             <button
+              type="button"
               onClick={handleRestart}
               className="flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] font-semibold text-sm active:scale-95 transition"
             >
               <RotateCcw className="w-4 h-4" /> Retry
             </button>
             <button
+              type="button"
               onClick={onBack}
               className="px-6 py-3 rounded-full border border-[var(--ios-border)] bg-[var(--ios-card)] font-semibold text-sm active:scale-95 transition"
             >
@@ -175,6 +195,7 @@ export default function QuizEngine({
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-5 pb-32 ios-animate-in">
       <div className="flex items-center justify-between mb-5">
         <button
+          type="button"
           onClick={onBack}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full ios-glass text-sm font-medium text-[var(--ios-accent)] active:scale-95 transition"
         >
@@ -188,7 +209,7 @@ export default function QuizEngine({
         </div>
       </div>
 
-      {/* iOS Progress Bar */}
+      {/* Progress Bar */}
       <div className="w-full h-1.5 bg-[var(--ios-hairline)] rounded-full overflow-hidden mb-6">
         <div
           className="h-full bg-[var(--ios-accent)] rounded-full transition-all duration-300 ease-out"
@@ -197,9 +218,10 @@ export default function QuizEngine({
       </div>
 
       <div className="ios-surface p-5 sm:p-8 lg:p-10">
-        <div className="flex items-center justify-between text-xs font-medium text-[var(--ios-text-tertiary)] mb-4">
+        <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ios-text-tertiary)] mb-4">
           <span>
             Question {currentIndex + 1} of {questions.length}
+            {currentQ.sourceLabel ? ` • ${currentQ.sourceLabel}` : ''}
           </span>
           <span className="px-2.5 py-1 rounded-full bg-[var(--ios-bg)] border border-[var(--ios-hairline)] text-[var(--ios-text-secondary)]">
             Score: {score}
@@ -215,8 +237,7 @@ export default function QuizEngine({
           {currentQ.question}
         </h2>
 
-        {/* TRUE / FALSE */}
-        {type === 'TRUE_OR_FALSE' && (
+        {activeType === 'TRUE_OR_FALSE' && (
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             {['TRUE', 'FALSE'].map((opt) => {
               const active = selectedOption === opt;
@@ -239,6 +260,7 @@ export default function QuizEngine({
               return (
                 <button
                   key={opt}
+                  type="button"
                   disabled={isSubmitted}
                   onClick={() => handleCheck(opt)}
                   className={`py-4 px-4 ios-squircle border font-semibold text-sm tracking-wide active:scale-[0.98] transition ${btnStyle}`}
@@ -250,8 +272,7 @@ export default function QuizEngine({
           </div>
         )}
 
-        {/* MULTIPLE CHOICE */}
-        {type === 'MULTIPLE_CHOICE' && currentQ.options && (
+        {activeType === 'MULTIPLE_CHOICE' && currentQ.options && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {Object.entries(currentQ.options).map(([key, label]) => {
               const active = selectedOption === key;
@@ -273,6 +294,7 @@ export default function QuizEngine({
               return (
                 <button
                   key={key}
+                  type="button"
                   disabled={isSubmitted}
                   onClick={() => handleCheck(key)}
                   className={`w-full text-left p-4 ios-squircle border flex items-center gap-3.5 active:scale-[0.985] transition ${btnStyle}`}
@@ -287,8 +309,7 @@ export default function QuizEngine({
           </div>
         )}
 
-        {/* FILL IN THE BLANKS */}
-        {type === 'FILL_IN_THE_BLANKS' && (
+        {activeType === 'FILL_IN_THE_BLANKS' && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -317,7 +338,6 @@ export default function QuizEngine({
           </form>
         )}
 
-        {/* FEEDBACK BANNER */}
         {isSubmitted && (
           <div
             className={`mt-6 p-4 ios-squircle border ios-animate-in ${
@@ -345,6 +365,7 @@ export default function QuizEngine({
                 )}
               </div>
               <button
+                type="button"
                 onClick={handleNext}
                 className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] font-semibold text-xs sm:text-sm active:scale-95 transition shrink-0"
               >

@@ -1,8 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { QuizData, Chapter, QuestionSet, QuestionType } from '@/types/quiz';
+import {
+  QuizData,
+  Chapter,
+  QuestionSet,
+  QuestionType,
+  BaseQuestion,
+  KeyTerm,
+  MistakeRecord,
+} from '@/types/quiz';
 import QuizEngine from '@/components/QuizEngine';
+import FlashcardDeck from '@/components/FlashcardDeck';
 import {
   BookOpen,
   ChevronRight,
@@ -13,15 +22,22 @@ import {
   ArrowLeft,
   Search,
   X,
+  Shuffle,
+  AlertCircle,
+  Trash2,
+  CreditCard,
 } from 'lucide-react';
 
 interface ActiveQuiz {
   title: string;
   subtitle: string;
-  set: QuestionSet;
+  type: QuestionType | 'MIXED';
+  instruction: string;
+  questions: BaseQuestion[];
 }
 
 type FilterMode = 'ALL' | QuestionType;
+type MainTab = 'chapters' | 'terms' | 'mistakes';
 
 const FILTER_OPTIONS: { id: FilterMode; label: string }[] = [
   { id: 'ALL', label: 'All Types' },
@@ -30,13 +46,34 @@ const FILTER_OPTIONS: { id: FilterMode; label: string }[] = [
   { id: 'TRUE_OR_FALSE', label: 'True / False' },
 ];
 
+const MISTAKES_STORAGE_KEY = 'chem-g12-mistakes-v1';
+
+function shuffleList<T>(list: T[]): T[] {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export default function Home() {
   const [data, setData] = useState<QuizData | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null);
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null);
-  const [tab, setTab] = useState<'chapters' | 'terms'>('chapters');
+  const [tab, setTab] = useState<MainTab>('chapters');
+  const [termsView, setTermsView] = useState<'list' | 'flashcards'>('flashcards');
   const [filterType, setFilterType] = useState<FilterMode>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [mistakes, setMistakes] = useState<MistakeRecord[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem(MISTAKES_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as MistakeRecord[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
     const saved = localStorage.getItem('ios-theme');
@@ -47,6 +84,14 @@ export default function Home() {
     document.documentElement.classList.toggle('dark', isDark);
     localStorage.setItem('ios-theme', isDark ? 'dark' : 'light');
   }, [isDark]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MISTAKES_STORAGE_KEY, JSON.stringify(mistakes));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [mistakes]);
 
   useEffect(() => {
     let active = true;
@@ -60,9 +105,39 @@ export default function Home() {
     };
   }, []);
 
-  const toggleTheme = () => {
-    setIsDark((prev) => !prev);
-  };
+  const handleRecordMistake = useCallback(
+    (q: BaseQuestion, userAnswer: string, qType: QuestionType) => {
+      const id = `${q.sourceLabel || 'chem'}-${qType}-${q.number}-${q.question.slice(0, 32)}`;
+      setMistakes((prev) => {
+        const existing = prev.find((m) => m.id === id);
+        if (existing) {
+          return prev.map((m) =>
+            m.id === id
+              ? {
+                  ...m,
+                  userAnswer,
+                  wrongCount: m.wrongCount + 1,
+                  updatedAt: new Date().toISOString(),
+                }
+              : m
+          );
+        }
+        return [
+          {
+            id,
+            chapter: q.sourceLabel || 'Chemistry',
+            type: qType,
+            question: { ...q, type: qType },
+            userAnswer,
+            wrongCount: 1,
+            updatedAt: new Date().toISOString(),
+          },
+          ...prev,
+        ];
+      });
+    },
+    []
+  );
 
   const formatType = (t: string) =>
     t.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
@@ -97,21 +172,80 @@ export default function Home() {
     const q = searchQuery.trim().toLowerCase();
     return data.chapters
       .map((ch) => {
-        const terms = [
+        const terms: KeyTerm[] = [
           ...(ch.key_terms || []),
           ...(ch.sections?.flatMap((s) => s.key_terms || []) || []),
-        ].filter((kt) => {
-          if (!q) return true;
-          return (
-            kt.term.toLowerCase().includes(q) ||
-            kt.definition.toLowerCase().includes(q) ||
-            ch.title.toLowerCase().includes(q)
-          );
-        });
+        ]
+          .map((kt) => ({ ...kt, chapter: ch.chapter }))
+          .filter((kt) => {
+            if (!q) return true;
+            return (
+              kt.term.toLowerCase().includes(q) ||
+              kt.definition.toLowerCase().includes(q) ||
+              ch.title.toLowerCase().includes(q)
+            );
+          });
         return { chapter: ch, terms };
       })
       .filter((group) => group.terms.length > 0);
   }, [data, searchQuery]);
+
+  const allFlattenedTerms = useMemo(
+    () => filteredTermGroups.flatMap((g) => g.terms),
+    [filteredTermGroups]
+  );
+
+  const startRandomDrill = (count: number, sourceChapters?: Chapter[]) => {
+    if (!data) return;
+    const pool: BaseQuestion[] = [];
+    const targetChapters = sourceChapters && sourceChapters.length > 0 ? sourceChapters : data.chapters;
+
+    targetChapters.forEach((ch) => {
+      const sets = getAllSetsForChapter(ch);
+      sets.forEach((qs) => {
+        qs.questions.forEach((q) => {
+          pool.push({
+            ...q,
+            type: qs.type,
+            sourceLabel: ch.chapter,
+          });
+        });
+      });
+    });
+
+    const picked = shuffleList(pool).slice(0, Math.min(count, pool.length));
+    if (picked.length === 0) return;
+
+    setActiveQuiz({
+      title:
+        sourceChapters && sourceChapters.length === 1
+          ? `${sourceChapters[0].chapter} Random Drill`
+          : 'Random Chemistry Mix',
+      subtitle: `${picked.length} Questions • ${
+        filterType === 'ALL' ? 'Mixed Types' : formatType(filterType)
+      }`,
+      type: filterType === 'ALL' ? 'MIXED' : filterType,
+      instruction:
+        'Randomized practice questions. Answers are checked automatically and missed items are saved.',
+      questions: picked,
+    });
+  };
+
+  const startMistakeDrill = () => {
+    if (mistakes.length === 0) return;
+    const qs: BaseQuestion[] = shuffleList(mistakes).map((m) => ({
+      ...m.question,
+      type: m.type,
+      sourceLabel: m.chapter,
+    }));
+    setActiveQuiz({
+      title: 'Mistake Review Drill',
+      subtitle: `${qs.length} Saved Mistakes`,
+      type: 'MIXED',
+      instruction: 'Re-practice questions you previously answered incorrectly.',
+      questions: qs,
+    });
+  };
 
   if (!data) {
     return (
@@ -131,10 +265,11 @@ export default function Home() {
         <QuizEngine
           title={activeQuiz.title}
           subtitle={activeQuiz.subtitle}
-          type={activeQuiz.set.type}
-          instruction={activeQuiz.set.instruction}
-          questions={activeQuiz.set.questions}
+          type={activeQuiz.type}
+          instruction={activeQuiz.instruction}
+          questions={activeQuiz.questions}
           onBack={() => setActiveQuiz(null)}
+          onRecordMistake={handleRecordMistake}
         />
       </div>
     );
@@ -185,7 +320,7 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={() => setIsDark((prev) => !prev)}
               aria-label="Toggle color mode"
               className="ios-surface ios-surface-interactive w-10 h-10 rounded-full flex items-center justify-center"
             >
@@ -202,7 +337,7 @@ export default function Home() {
       {/* Main Content */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-36 ios-animate-in">
         {/* Search & Filter Bar */}
-        {!selectedChapter && (
+        {!selectedChapter && tab !== 'mistakes' && (
           <div className="space-y-3.5 mb-6 sm:mb-8">
             <div className="relative flex items-center">
               <Search className="w-4 h-4 text-[var(--ios-text-tertiary)] absolute left-4 pointer-events-none" />
@@ -230,26 +365,77 @@ export default function Home() {
             </div>
 
             {tab === 'chapters' && (
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                {FILTER_OPTIONS.map((opt) => {
-                  const active = filterType === opt.id;
-                  return (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  {FILTER_OPTIONS.map((opt) => {
+                    const active = filterType === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setFilterType(opt.id)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap active:scale-95 transition ${
+                          active
+                            ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-sm'
+                            : 'ios-surface text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Quick Random Mix Buttons */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ios-text-tertiary)]">
+                    <Shuffle className="w-3.5 h-3.5 text-[var(--ios-accent)]" />
+                    Random Mix:
+                  </span>
+                  {[10, 20, 30].map((n) => (
                     <button
-                      key={opt.id}
+                      key={n}
                       type="button"
-                      onClick={() => setFilterType(opt.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap active:scale-95 transition ${
-                        active
-                          ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-sm'
-                          : 'ios-surface text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-                      }`}
+                      onClick={() => startRandomDrill(n)}
+                      className="px-3 py-1 rounded-full ios-surface ios-surface-interactive text-xs font-semibold"
                     >
-                      {opt.label}
+                      {n}Q
                     </button>
-                  );
-                })}
-                <span className="ml-auto text-xs text-[var(--ios-text-tertiary)] hidden sm:inline whitespace-nowrap">
-                  {filteredChapters.length} shown • {data.total_pages} pages
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tab === 'terms' && (
+              <div className="flex items-center justify-between gap-2">
+                <div className="inline-flex items-center p-1 rounded-full ios-surface">
+                  <button
+                    type="button"
+                    onClick={() => setTermsView('flashcards')}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                      termsView === 'flashcards'
+                        ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
+                        : 'text-[var(--ios-text-secondary)]'
+                    }`}
+                  >
+                    <CreditCard className="w-3.5 h-3.5" />
+                    Flashcards
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTermsView('list')}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                      termsView === 'list'
+                        ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
+                        : 'text-[var(--ios-text-secondary)]'
+                    }`}
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    List
+                  </button>
+                </div>
+                <span className="text-xs text-[var(--ios-text-tertiary)]">
+                  {allFlattenedTerms.length} terms
                 </span>
               </div>
             )}
@@ -315,14 +501,25 @@ export default function Home() {
         {/* CHAPTER DETAIL */}
         {tab === 'chapters' && selectedChapter && (
           <div className="space-y-6 ios-animate-in">
-            <button
-              type="button"
-              onClick={() => setSelectedChapter(null)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full ios-glass text-sm font-medium text-[var(--ios-accent)] active:scale-95 transition"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              All Chapters
-            </button>
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setSelectedChapter(null)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full ios-glass text-sm font-medium text-[var(--ios-accent)] active:scale-95 transition"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                All Chapters
+              </button>
+
+              <button
+                type="button"
+                onClick={() => startRandomDrill(15, [selectedChapter])}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold active:scale-95 transition"
+              >
+                <Shuffle className="w-3.5 h-3.5" />
+                Random 15Q Drill
+              </button>
+            </div>
 
             <div className="ios-surface p-5 sm:p-7">
               <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] mb-2">
@@ -348,7 +545,9 @@ export default function Home() {
                       setActiveQuiz({
                         title: selectedChapter.chapter,
                         subtitle: formatType(qs.type),
-                        set: qs,
+                        type: qs.type,
+                        instruction: qs.instruction,
+                        questions: qs.questions,
                       })
                     }
                     className="w-full ios-surface ios-surface-interactive p-4 sm:p-5 text-left flex items-center justify-between gap-3"
@@ -388,7 +587,9 @@ export default function Home() {
                             setActiveQuiz({
                               title: `${selectedChapter.chapter} • ${sec.section}`,
                               subtitle: formatType(qs.type),
-                              set: qs,
+                              type: qs.type,
+                              instruction: qs.instruction,
+                              questions: qs.questions,
                             })
                           }
                           className="w-full ios-surface ios-surface-interactive p-4 sm:p-5 text-left flex items-center justify-between gap-3"
@@ -414,8 +615,12 @@ export default function Home() {
           </div>
         )}
 
-        {/* KEY TERMS TAB */}
-        {tab === 'terms' && (
+        {/* KEY TERMS / FLASHCARDS TAB */}
+        {tab === 'terms' && termsView === 'flashcards' && (
+          <FlashcardDeck terms={allFlattenedTerms} />
+        )}
+
+        {tab === 'terms' && termsView === 'list' && (
           <div className="space-y-7 ios-animate-in">
             {filteredTermGroups.length === 0 ? (
               <div className="ios-surface p-8 text-center">
@@ -451,18 +656,87 @@ export default function Home() {
             )}
           </div>
         )}
+
+        {/* MISTAKES BANK TAB */}
+        {tab === 'mistakes' && (
+          <div className="space-y-5 ios-animate-in">
+            <div className="ios-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold">Mistake Bank</h2>
+                <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
+                  {mistakes.length} {mistakes.length === 1 ? 'question' : 'questions'} saved from
+                  incorrect attempts
+                </p>
+              </div>
+
+              {mistakes.length > 0 && (
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={startMistakeDrill}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold active:scale-95 transition"
+                  >
+                    <Shuffle className="w-4 h-4" />
+                    Practice All
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMistakes([])}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-[var(--ios-border)] text-xs sm:text-sm font-medium text-[var(--ios-text-secondary)] hover:text-[#FF3B30] transition"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Clear
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {mistakes.length === 0 ? (
+              <div className="ios-surface p-8 text-center">
+                <p className="text-sm font-medium text-[var(--ios-text-secondary)]">
+                  No mistakes recorded yet. Any question you miss during a quiz will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {mistakes.map((m) => (
+                  <div key={m.id} className="ios-surface p-4 sm:p-5 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
+                      <span>{m.chapter}</span>
+                      <span>Missed {m.wrongCount}x</span>
+                    </div>
+                    <p className="text-sm font-semibold leading-snug">{m.question.question}</p>
+                    <p className="text-xs text-[#D70015] dark:text-[#FF453A]">
+                      Last answer: {m.userAnswer}
+                    </p>
+                    <p className="text-xs text-[var(--ios-text-secondary)]">
+                      Correct:{' '}
+                      <span className="font-semibold text-[var(--ios-text)]">
+                        {m.question.answer}
+                      </span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </main>
 
       {/* Floating iOS Segmented Tab Switcher */}
-      <div className="fixed bottom-5 sm:bottom-7 inset-x-0 flex justify-center px-4 z-50 pointer-events-none">
+      <div className="fixed bottom-16 sm:bottom-7 inset-x-0 flex justify-center px-3 z-50 pointer-events-none">
         <nav
           aria-label="Primary view switcher"
-          className="pointer-events-auto relative ios-glass rounded-full p-1.5 flex items-center w-full max-w-[300px] sm:max-w-[330px]"
+          className="pointer-events-auto relative ios-glass rounded-full p-1.5 grid grid-cols-3 w-full max-w-[360px] sm:max-w-[420px]"
         >
           <span
             aria-hidden="true"
-            className={`absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-6px)] rounded-full bg-[var(--ios-accent)] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              tab === 'terms' ? 'translate-x-full' : 'translate-x-0'
+            className={`absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full bg-[var(--ios-accent)] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              tab === 'terms'
+                ? 'translate-x-full'
+                : tab === 'mistakes'
+                ? 'translate-x-[200%]'
+                : 'translate-x-0'
             }`}
           />
 
@@ -472,27 +746,40 @@ export default function Home() {
               setTab('chapters');
               setSelectedChapter(null);
             }}
-            className={`relative z-10 flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
+            className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
               tab === 'chapters'
                 ? 'text-[var(--ios-accent-text)]'
                 : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
             }`}
           >
-            <Layers className="w-4 h-4 shrink-0" />
+            <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             <span>Chapters</span>
           </button>
 
           <button
             type="button"
             onClick={() => setTab('terms')}
-            className={`relative z-10 flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
+            className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
               tab === 'terms'
                 ? 'text-[var(--ios-accent-text)]'
                 : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
             }`}
           >
-            <BookOpen className="w-4 h-4 shrink-0" />
-            <span>Key Terms</span>
+            <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span>Cards</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('mistakes')}
+            className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
+              tab === 'mistakes'
+                ? 'text-[var(--ios-accent-text)]'
+                : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+            }`}
+          >
+            <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span>Mistakes{mistakes.length > 0 ? ` (${mistakes.length})` : ''}</span>
           </button>
         </nav>
       </div>
