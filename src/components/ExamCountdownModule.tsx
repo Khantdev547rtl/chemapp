@@ -9,20 +9,29 @@ const ALERT_STORAGE_KEY = 'ttpt_exam_alert_enabled_v1';
 const MOTIVATION_CACHE_KEY = 'ttpt_coze_mm_motivation_v1';
 
 const FALLBACK_MYANMAR_MOTIVATION = [
-  '\u1019\u1010\u103a\u101c 10 \u101b\u1000\u103a\u1019\u103e 16 \u101b\u1000\u103a\u1021\u1011\u102d \u1005\u102c\u1019\u1031\u1038\u1015\u103d\u1032\u1000\u103c\u102e\u1038\u1021\u1010\u103d\u1000\u103a \u101a\u1014\u1031\u1037\u1005\u102d\u102f\u1000\u103a\u1011\u102f\u1010\u103a\u101c\u102d\u102f\u1000\u103a\u101e\u1031\u102c \u1000\u103c\u102d\u102f\u1038\u1005\u102c\u1038\u1021\u102c\u1038\u1011\u102f\u1010\u103a\u1019\u103e\u102f\u1010\u102d\u102f\u1004\u103a\u1038\u101e\u100a\u103a \u1021\u1031\u102c\u1004\u103a\u1019\u103c\u1004\u103a\u1019\u103e\u102f\u1021\u1010\u103d\u1000\u103a \u1021\u102f\u1010\u103a\u1019\u103c\u1005\u103a\u1016\u103c\u1005\u103a\u1015\u102b\u101e\u100a\u103a\u104b',
-  '\u1014\u1031\u1037\u1005\u1009\u103a \u1021\u1001\u103b\u102d\u1014\u103a\u1014\u100a\u103a\u1038\u1014\u100a\u1038\u1005\u102e \u1015\u102f\u1036\u1019\u103e\u1014\u103a\u101c\u1031\u1037\u101c\u102c\u1001\u103c\u1004\u103a\u1038\u1016\u103c\u1004\u1037\u103a \u1001\u1000\u103a\u1001\u1032\u101e\u1031\u102c \u1018\u102c\u101e\u102c\u101b\u1015\u103a\u1019\u103b\u102c\u1038\u1000\u102d\u102f\u101c\u100a\u103a\u1038 \u1021\u101c\u103d\u101a\u103a\u1010\u1000\u1030 \u1021\u1031\u102c\u1004\u103a\u1019\u103c\u1004\u103a\u1014\u102d\u102f\u1004\u103a\u1015\u102b\u101e\u100a\u103a\u104b',
-  '\u1005\u102d\u1010\u103a\u1000\u102d\u102f \u1010\u100a\u103a\u1004\u103c\u1032\u1019\u103a\u1005\u103d\u102c\u1011\u102c\u1038\u1015\u103c\u102e\u1038 \u1000\u102d\u102f\u101a\u1037\u103a\u1000\u102d\u102f\u101a\u103a\u1000\u102d\u102f \u101a\u102f\u1036\u1000\u103c\u100a\u103a\u1015\u102b \u2014 \u1021\u1031\u102c\u1004\u103a\u101c\u1000\u103a\u1019\u103e\u1010\u103a\u101e\u100a\u103a \u101e\u1004\u1037\u103a\u101c\u1000\u103a\u1011\u1032\u1010\u103d\u1004\u103a \u101b\u103e\u102d\u1014\u1031\u1015\u102b\u1015\u103c\u102e\u104b',
+  '\u1019\u1010\u103a\u101c 10 \u101b\u1000\u103a\u1019\u103e 16 \u101b\u1000\u103a\u1021\u1011\u102d \u1005\u102c\u1019\u1031\u1038\u1015\u103d\u1032\u1000\u103c\u102e\u1038\u1021\u1010\u103d\u1000\u103a \u101a\u1014\u1031\u1037\u1005\u102d\u102f\u1000\u103a\u1011\u102f\u1010\u103a\u101c\u102d\u102f\u1000\u103a\u101e\u1031\u102c \u1000\u103c\u102d\u102f\u1038\u1005\u102c\u1038\u1021\u102c\u1038\u1011\u102f\u1010\u103a\u1019\u103e\u102f\u1010\u102d\u102f\u1004\u1038\u101e\u100a\u103a \u1021\u1031\u102c\u1004\u103a\u1019\u103c\u1004\u103a\u1019\u103e\u102f\u1021\u1010\u103d\u1000\u103a \u1021\u102f\u1010\u103a\u1019\u103c\u1005\u103a\u1016\u103c\u1005\u103a\u1015\u102b\u101e\u100a\u103a\u104b',
+  '\u1014\u1031\u1037\u1005\u1009\u103a \u1021\u1001\u103b\u102d\u1014\u103a\u1014\u100a\u1038\u1014\u100a\u1038\u1005\u102e \u1015\u102f\u1036\u1019\u103e\u1014\u103a\u101c\u1031\u1037\u101c\u102c\u1001\u103c\u1004\u103a\u1038\u1016\u103c\u1004\u1037\u103a \u1001\u1000\u103a\u1001\u1032\u101e\u1031\u102c \u1018\u102c\u101e\u102c\u101b\u1015\u103a\u1019\u103b\u102c\u1038\u1000\u102d\u102f\u101c\u100a\u103a\u1038 \u1021\u101c\u103d\u101a\u103a\u1010\u1000\u1030 \u1021\u1031\u102c\u1004\u103a\u1019\u103c\u1004\u103a\u1014\u102d\u102f\u1004\u103a\u1015\u102b\u101e\u100a\u103a\u104b',
+  '\u1005\u102d\u1010\u103a\u1000\u102d\u102f \u1010\u100a\u103a\u1004\u103c\u1032\u1019\u1005\u103d\u102c\u1011\u102c\u1038\u1015\u103c\u102e\u1038 \u1000\u102d\u102f\u101a\u1037\u103a\u1000\u102d\u102f\u101a\u103a\u1000\u102d\u102f \u101a\u102f\u1036\u1000\u103c\u100a\u103a\u1015\u102b \u2014 \u1021\u1031\u102c\u1004\u103a\u101c\u1000\u103a\u1019\u103e\u1010\u103a\u101e\u100a\u103a \u101e\u1004\u1037\u103a\u101c\u1000\u103a\u1011\u1032\u1010\u103d\u1004\u103a \u101b\u103e\u102d\u1014\u1031\u1015\u102b\u1015\u103c\u102e\u104b',
 ].join('\n');
 
-const EXAM_DAYS = [
-  { label: 'Day 1', date: 'Mar 10, 2027' },
-  { label: 'Day 2', date: 'Mar 11, 2027' },
-  { label: 'Day 3', date: 'Mar 12, 2027' },
-  { label: 'Day 4', date: 'Mar 13, 2027' },
-  { label: 'Day 5', date: 'Mar 14, 2027' },
-  { label: 'Day 6', date: 'Mar 15, 2027' },
-  { label: 'Day 7', date: 'Mar 16, 2027' },
+interface ExamTimetableEntry {
+  dateLabel: string;
+  subject: string;
+  timeSlot: string;
+}
+
+const RAW_TIMETABLE: ExamTimetableEntry[] = [
+  { dateLabel: '10.3.2027', subject: 'Myanmar', timeSlot: '09:00 - 12:00' },
+  { dateLabel: '11.3.2027', subject: 'English', timeSlot: '09:00 - 12:00' },
+  { dateLabel: '12.3.2027', subject: 'Mathematics', timeSlot: '09:00 - 12:00' },
+  { dateLabel: '13.3.2027', subject: 'Chemistry', timeSlot: '09:00 - 12:00' },
+  // 14.3.2027 excluded (closed day)
+  { dateLabel: '14.3.2027', subject: 'Closed Day', timeSlot: 'No Exam' },
+  { dateLabel: '15.3.2027', subject: 'Physics', timeSlot: '09:00 - 12:00' },
+  { dateLabel: '16.3.2027', subject: 'Biology / Economics', timeSlot: '09:00 - 12:00' },
 ];
+
+const EXAM_TIMETABLE = RAW_TIMETABLE.filter((item) => !item.dateLabel.startsWith('14.3.2027'));
 
 function getCountdownParts(nowMs: number) {
   const diffToStart = EXAM_START - nowMs;
@@ -89,7 +98,7 @@ export default function ExamCountdownModule({
         body: JSON.stringify({
           mode: 'motivation',
           daysLeft: daysRemaining,
-          examWindow: 'March 10, 2027 to March 16, 2027',
+          examWindow: '10.3.2027 to 16.3.2027 (14.3.2027 closed)',
         }),
       });
       const data = await res.json();
@@ -132,12 +141,12 @@ export default function ExamCountdownModule({
         }
         if (Notification.permission === 'granted') {
           new Notification('TTPT-Study Exam Alert', {
-            body: `Final Exam: Mar 10 - Mar 16, 2027 (${countdown.daysLeft} days left)`,
+            body: `Final Exam: 10.3.2027 - 16.3.2027 (14.3.2027 closed) • ${countdown.daysLeft} days left`,
           });
         }
       }
       setAlertBanner(
-        `Exam alarm active for all users - Mar 10 to Mar 16, 2027 (${countdown.daysLeft} days remaining).`
+        `Exam alarm active for all users • 10.3.2027 - 16.3.2027 (14.3.2027 excluded) • ${countdown.daysLeft} days left.`
       );
     } else {
       setAlertBanner('Exam alarm paused.');
@@ -159,10 +168,10 @@ export default function ExamCountdownModule({
             {countdown.statusLabel}
           </span>
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight mt-1">
-            March 10, 2027 - March 16, 2027
+            10.3.2027 – 16.3.2027
           </h2>
           <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
-            {countdown.daysLeft} days left until exam start (7-day exam window)
+            {countdown.daysLeft} days left • 14.3.2027 excluded (closed day)
           </p>
         </div>
 
@@ -224,16 +233,28 @@ export default function ExamCountdownModule({
         ))}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {EXAM_DAYS.map((d) => (
-          <div
-            key={d.date}
-            className="px-3 py-2 rounded-xl bg-[var(--ios-bg)]/50 border border-[var(--ios-hairline)] flex items-center justify-between text-xs"
-          >
-            <span className="font-semibold text-[var(--ios-accent)]">{d.label}</span>
-            <span className="text-[var(--ios-text-secondary)]">{d.date}</span>
-          </div>
-        ))}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between px-1 text-xs text-[var(--ios-text-tertiary)]">
+          <span className="font-semibold uppercase tracking-wider">Exam Subject Timetable</span>
+          <span>14.3.2027 Closed (Excluded)</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {EXAM_TIMETABLE.map((entry) => (
+            <div
+              key={entry.dateLabel}
+              className="px-3.5 py-2.5 rounded-xl bg-[var(--ios-bg)]/60 border border-[var(--ios-hairline)] flex items-center justify-between gap-3 text-xs"
+            >
+              <div>
+                <span className="font-bold text-[var(--ios-accent)]">{entry.dateLabel}</span>
+                <span className="mx-2 text-[var(--ios-text-tertiary)]">•</span>
+                <span className="font-semibold text-[var(--ios-text)]">{entry.subject}</span>
+              </div>
+              <span className="text-[11px] text-[var(--ios-text-secondary)] shrink-0">
+                {entry.timeSlot}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="p-4 ios-squircle border border-[var(--ios-hairline)] bg-[var(--ios-bg)]/70 space-y-2.5">

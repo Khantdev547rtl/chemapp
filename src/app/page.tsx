@@ -45,7 +45,6 @@ import {
   BarChart3,
   Star,
   Calendar,
-  Home as HomeIcon,
 } from 'lucide-react';
 
 interface ActiveQuiz {
@@ -962,32 +961,23 @@ export default function Home() {
         )}
       </main>
 
-      {activeTab === 'home' && (
-        <div className="fixed bottom-18 sm:bottom-20 inset-x-0 flex justify-center px-3 z-40 pointer-events-none">
-          <nav
-            aria-label="Primary view switcher"
-            className="pointer-events-auto relative ios-glass rounded-full p-1.5 grid grid-cols-3 w-full max-w-[360px] sm:max-w-[420px] shadow-sm"
-          >
-            <span
-              aria-hidden="true"
-              className={`absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full bg-[var(--ios-accent)] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                tab === 'terms'
-                  ? 'translate-x-full'
-                  : tab === 'mistakes'
-                  ? 'translate-x-[200%]'
-                  : 'translate-x-0'
-              }`}
-            />
-
+      {/* Single Horizontally Scrollable Bottom Navigation Bar */}
+      <div className="fixed bottom-3 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
+        <nav
+          aria-label="Bottom Navigation"
+          className="pointer-events-auto max-w-2xl mx-auto rounded-full ios-glass border border-[var(--ios-border)] p-1.5 shadow-lg overflow-x-auto no-scrollbar"
+        >
+          <div className="flex items-center gap-1.5 w-max min-w-full justify-between">
             <button
               type="button"
               onClick={() => {
+                setActiveTab('home');
                 setTab('chapters');
                 setSelectedChapter(null);
               }}
-              className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
-                tab === 'chapters'
-                  ? 'text-[var(--ios-accent-text)]'
+              className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'home' && tab === 'chapters'
+                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
                   : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
               }`}
             >
@@ -997,10 +987,13 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={() => setTab('terms')}
-              className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
-                tab === 'terms'
-                  ? 'text-[var(--ios-accent-text)]'
+              onClick={() => {
+                setActiveTab('home');
+                setTab('terms');
+              }}
+              className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'home' && tab === 'terms'
+                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
                   : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
               }`}
             >
@@ -1010,52 +1003,35 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={() => setTab('mistakes')}
-              className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
-                tab === 'mistakes'
-                  ? 'text-[var(--ios-accent-text)]'
+              onClick={() => {
+                setActiveTab('home');
+                setTab('mistakes');
+              }}
+              className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'home' && tab === 'mistakes'
+                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
                   : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
               }`}
             >
               <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span>Review{mistakes.length > 0 ? ` (${mistakes.length})` : ''}</span>
             </button>
-          </nav>
-        </div>
-      )}
 
-      <nav
-        aria-label="Bottom Navigation"
-        className="fixed bottom-3 inset-x-0 z-50 px-4 pointer-events-none"
-      >
-        <div className="pointer-events-auto max-w-md mx-auto h-13 px-2 rounded-full ios-glass border border-[var(--ios-border)] flex items-center justify-around shadow-md">
-          <button
-            type="button"
-            onClick={() => setActiveTab('home')}
-            className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition ${
-              activeTab === 'home'
-                ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
-                : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-            }`}
-          >
-            <HomeIcon className="w-4 h-4" />
-            <span>Study</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('exam')}
-            className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition ${
-              activeTab === 'exam'
-                ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
-                : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-            }`}
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>Exam (Mar 10–16)</span>
-          </button>
-        </div>
-      </nav>
+            <button
+              type="button"
+              onClick={() => setActiveTab('exam')}
+              className={`shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'exam'
+                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
+                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span>Exam (10.3–16.3)</span>
+            </button>
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }
