@@ -1,37 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  --ios-bg: #f2f2f7;
-  --ios-card: rgba(255, 255, 255, 0.72);
-  --ios-glass-bg: rgba(255, 255, 255, 0.62);
-  --ios-border: rgba(15, 23, 42, 0.14);
-  --ios-hairline: rgba(15, 23, 42, 0.08);
-  --ios-text: #0f172a;
-  --ios-text-secondary: #475569;
-  --ios-text-tertiary: #64748b;
-  --ios-accent: #007aff;
+  --ios-bg: #f4f4f6;
+  --ios-card: rgba(255, 255, 255, 0.78);
+  --ios-glass-bg: rgba(255, 255, 255, 0.66);
+  --ios-border: rgba(24, 24, 27, 0.11);
+  --ios-hairline: rgba(24, 24, 27, 0.06);
+  --ios-text: #111318;
+  --ios-text-secondary: #4a4f5a;
+  --ios-text-tertiary: #6e7482;
+  --ios-accent: #18181b;
   --ios-accent-text: #ffffff;
-  --ios-accent-soft: rgba(0, 122, 255, 0.14);
-  --glass-specular-top: rgba(255, 255, 255, 0.78);
-  --glass-specular-edge: rgba(255, 255, 255, 0.45);
-  --glass-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.16);
+  --ios-accent-soft: rgba(24, 24, 27, 0.08);
+  --glass-specular-top: rgba(255, 255, 255, 0.72);
+  --glass-specular-edge: rgba(255, 255, 255, 0.36);
+  --glass-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.14);
 }
 
 .dark {
-  --ios-bg: #07090f;
-  --ios-card: rgba(20, 25, 38, 0.66);
-  --ios-glass-bg: rgba(16, 21, 34, 0.58);
-  --ios-border: rgba(255, 255, 255, 0.16);
-  --ios-hairline: rgba(255, 255, 255, 0.08);
-  --ios-text: #f8fafc;
-  --ios-text-secondary: #cbd5e1;
-  --ios-text-tertiary: #94a3b8;
-  --ios-accent: #0a84ff;
-  --ios-accent-text: #ffffff;
-  --ios-accent-soft: rgba(10, 132, 255, 0.2);
-  --glass-specular-top: rgba(255, 255, 255, 0.26);
-  --glass-specular-edge: rgba(255, 255, 255, 0.12);
-  --glass-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.62);
+  --ios-bg: #090a0d;
+  --ios-card: rgba(22, 24, 30, 0.72);
+  --ios-glass-bg: rgba(17, 19, 24, 0.66);
+  --ios-border: rgba(255, 255, 255, 0.12);
+  --ios-hairline: rgba(255, 255, 255, 0.06);
+  --ios-text: #f5f6f8;
+  --ios-text-secondary: #b8bec9;
+  --ios-text-tertiary: #848b99;
+  --ios-accent: #f4f4f6;
+  --ios-accent-text: #090a0d;
+  --ios-accent-soft: rgba(255, 255, 255, 0.1);
+  --glass-specular-top: rgba(255, 255, 255, 0.18);
+  --glass-specular-edge: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.65);
 }
 
 html,
@@ -41,38 +41,34 @@ body {
   overflow-x: hidden;
 }
 
-/* Base Liquid Glassmorphic Surface */
+/* Liquid Glassmorphic Surface */
 .ios-glass,
 .ios-surface {
   position: relative;
   background: linear-gradient(
     155deg,
-    color-mix(in srgb, var(--ios-glass-bg) 88%, var(--glass-specular-top) 12%),
+    color-mix(in srgb, var(--ios-glass-bg) 92%, var(--glass-specular-top) 8%),
     var(--ios-card)
   );
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
   border: 1px solid var(--ios-border);
   border-radius: 24px;
   box-shadow:
     inset 0 1px 0 0 var(--glass-specular-top),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.12),
     var(--glass-shadow);
 }
 
 .ios-surface-interactive {
   transition:
-    transform 260ms cubic-bezier(0.22, 1.25, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1.25, 0.36, 1),
-    border-color 220ms ease;
+    transform 320ms cubic-bezier(0.25, 0.9, 0.3, 1),
+    box-shadow 320ms cubic-bezier(0.25, 0.9, 0.3, 1),
+    border-color 260ms ease;
 }
 
 .ios-surface-interactive:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--ios-accent) 45%, var(--ios-border));
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-specular-top),
-    0 18px 38px -12px rgba(0, 0, 0, 0.28);
+  border-color: var(--glass-specular-edge);
 }
 
 .ios-surface-interactive:active {
@@ -83,24 +79,22 @@ body {
 .liquid-glass-btn {
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(20px) saturate(190%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--ios-card) 82%, var(--glass-specular-top) 18%),
-    color-mix(in srgb, var(--ios-card) 52%, transparent)
+    color-mix(in srgb, var(--ios-card) 88%, var(--glass-specular-top) 12%),
+    color-mix(in srgb, var(--ios-card) 64%, transparent)
   );
   color: var(--ios-text);
   border: 1px solid var(--ios-border);
   box-shadow:
     inset 0 1px 0 0 var(--glass-specular-top),
-    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.14),
-    0 8px 22px -8px rgba(0, 0, 0, 0.28);
+    0 6px 18px -8px rgba(0, 0, 0, 0.22);
   transition:
-    transform 240ms cubic-bezier(0.22, 1.3, 0.36, 1),
-    box-shadow 240ms cubic-bezier(0.22, 1.3, 0.36, 1),
-    border-color 220ms ease,
-    background 220ms ease;
+    transform 320ms cubic-bezier(0.25, 0.9, 0.3, 1),
+    box-shadow 320ms cubic-bezier(0.25, 0.9, 0.3, 1),
+    border-color 260ms ease;
 }
 
 .liquid-glass-btn::before {
@@ -109,12 +103,12 @@ body {
   inset: 0;
   background: linear-gradient(
     115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.28) 48%,
+    transparent 25%,
+    rgba(255, 255, 255, 0.14) 50%,
     transparent 75%
   );
   transform: translateX(-125%);
-  transition: transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 850ms cubic-bezier(0.22, 0.85, 0.36, 1);
   pointer-events: none;
 }
 
@@ -128,54 +122,46 @@ body {
 }
 
 .liquid-glass-btn:active {
-  transform: scale(0.94);
-  box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.24),
-    0 3px 10px -4px rgba(0, 0, 0, 0.25);
+  transform: scale(0.95);
 }
 
-/* Primary Accent Liquid Glass Button */
+/* Primary Liquid Glass Button */
 .liquid-glass-active {
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(22px) saturate(210%);
-  -webkit-backdrop-filter: blur(22px) saturate(210%);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
   background: linear-gradient(
     140deg,
-    color-mix(in srgb, var(--ios-accent) 95%, white 10%),
-    color-mix(in srgb, var(--ios-accent) 72%, #00d2ff 16%)
+    color-mix(in srgb, var(--ios-accent) 96%, white 4%),
+    color-mix(in srgb, var(--ios-accent) 86%, black 14%)
   );
   color: var(--ios-accent-text);
-  border: 1px solid rgba(255, 255, 255, 0.38);
+  border: 1px solid var(--glass-specular-edge);
   box-shadow:
-    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.56),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.18),
-    0 10px 26px -6px color-mix(in srgb, var(--ios-accent) 65%, transparent);
+    inset 0 1px 0 0 var(--glass-specular-top),
+    0 8px 22px -8px rgba(0, 0, 0, 0.35);
   transition:
-    transform 250ms cubic-bezier(0.22, 1.35, 0.36, 1),
-    box-shadow 250ms cubic-bezier(0.22, 1.35, 0.36, 1);
-}
-
-.liquid-glass-active:hover {
-  transform: translateY(-1px);
+    transform 320ms cubic-bezier(0.25, 0.9, 0.3, 1),
+    box-shadow 320ms cubic-bezier(0.25, 0.9, 0.3, 1);
 }
 
 .liquid-glass-active:active {
   transform: scale(0.95);
 }
 
-/* Dynamic Water Move Tab Switch Effect */
-@keyframes waterDropletGlide {
+/* Slow, Smooth Liquid Water Move Tab Animation */
+@keyframes waterDropletGlideSlow {
   0% {
     transform: translateX(var(--water-from, 0px)) scaleX(1) scaleY(1);
     border-radius: 9999px;
   }
-  38% {
-    transform: translateX(calc((var(--water-from, 0px) + var(--water-to, 0px)) * 0.5)) scaleX(1.16) scaleY(0.86);
-    border-radius: 28px 9999px 9999px 28px;
+  42% {
+    transform: translateX(calc((var(--water-from, 0px) + var(--water-to, 0px)) * 0.5)) scaleX(1.1) scaleY(0.92);
+    border-radius: 32px 9999px 9999px 32px;
   }
-  72% {
-    transform: translateX(var(--water-to, 0px)) scaleX(0.94) scaleY(1.07);
+  78% {
+    transform: translateX(var(--water-to, 0px)) scaleX(0.97) scaleY(1.03);
     border-radius: 9999px;
   }
   100% {
@@ -184,15 +170,15 @@ body {
   }
 }
 
-@keyframes waterWaveDrift {
+@keyframes waterWaveDriftSlow {
   0% {
-    transform: translate3d(-18%, 22%, 0) rotate(0deg) scale(1.15);
+    transform: translate3d(-14%, 14%, 0) rotate(0deg) scale(1.12);
   }
   50% {
-    transform: translate3d(14%, -16%, 0) rotate(4deg) scale(1.22);
+    transform: translate3d(12%, -12%, 0) rotate(2deg) scale(1.18);
   }
   100% {
-    transform: translate3d(-18%, 22%, 0) rotate(0deg) scale(1.15);
+    transform: translate3d(-14%, 14%, 0) rotate(0deg) scale(1.12);
   }
 }
 
@@ -211,38 +197,36 @@ body {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  backdrop-filter: blur(22px) saturate(210%);
-  -webkit-backdrop-filter: blur(22px) saturate(210%);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--ios-accent) 95%, white 12%),
-    color-mix(in srgb, var(--ios-accent) 72%, #00d2ff 16%)
+    color-mix(in srgb, var(--ios-accent) 95%, white 5%),
+    color-mix(in srgb, var(--ios-accent) 82%, black 18%)
   );
-  border: 1px solid rgba(255, 255, 255, 0.44);
+  border: 1px solid var(--glass-specular-edge);
   box-shadow:
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.6),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.18),
-    0 10px 24px -6px color-mix(in srgb, var(--ios-accent) 65%, transparent);
+    inset 0 1px 0 0 var(--glass-specular-top),
+    0 8px 20px -8px rgba(0, 0, 0, 0.28);
   transform: translateX(var(--water-to, 0px));
   transition:
-    width 360ms cubic-bezier(0.22, 1.35, 0.36, 1),
-    transform 420ms cubic-bezier(0.22, 1.35, 0.36, 1),
-    box-shadow 260ms ease;
+    width 780ms cubic-bezier(0.22, 0.85, 0.32, 1),
+    transform 860ms cubic-bezier(0.22, 0.85, 0.32, 1),
+    box-shadow 420ms ease;
 }
 
 .water-pill-glider.is-moving {
-  animation: waterDropletGlide 480ms cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+  animation: waterDropletGlideSlow 920ms cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
 }
 
 .water-pill-glider::before {
   content: "";
   position: absolute;
-  inset: -45% -25%;
+  inset: -40% -20%;
   background:
-    radial-gradient(circle at 25% 30%, rgba(255, 255, 255, 0.44) 0%, transparent 45%),
-    radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.25) 0%, transparent 50%),
-    linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
-  animation: waterWaveDrift 3.4s ease-in-out infinite;
+    radial-gradient(circle at 28% 35%, rgba(255, 255, 255, 0.22) 0%, transparent 48%),
+    linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.14) 50%, transparent 68%);
+  animation: waterWaveDriftSlow 5.5s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -253,12 +237,12 @@ body {
   border-color: transparent !important;
   box-shadow: none !important;
   transition:
-    transform 240ms cubic-bezier(0.22, 1.3, 0.36, 1),
-    color 200ms ease;
+    transform 340ms cubic-bezier(0.25, 0.9, 0.3, 1),
+    color 320ms ease;
 }
 
 .water-tab-btn:active {
-  transform: scale(0.93);
+  transform: scale(0.95);
 }
 
 .water-tab-btn[data-active="true"] {
@@ -268,7 +252,7 @@ body {
 @keyframes iosFadeSlideIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -277,7 +261,7 @@ body {
 }
 
 .ios-animate-in {
-  animation: iosFadeSlideIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: iosFadeSlideIn 320ms cubic-bezier(0.25, 0.9, 0.3, 1) both;
 }
 
 .no-scrollbar::-webkit-scrollbar {

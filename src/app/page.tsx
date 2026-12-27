@@ -971,15 +971,16 @@ export default function Home() {
       </main>
 
       {/* Single Horizontally Scrollable Bottom Navigation Bar */}
-      <div className="fixed bottom-3 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
+      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-2xl pointer-events-none">
         <nav
           aria-label="Bottom Navigation"
-          className="pointer-events-auto max-w-2xl mx-auto rounded-full ios-glass border border-[var(--ios-border)] p-1.5 shadow-lg overflow-x-auto no-scrollbar"
+          className="pointer-events-auto w-full rounded-full ios-glass p-1.5 shadow-lg"
         >
           <WaterTabBar
             paddingPx={6}
+            glideDurationMs={920}
             groupClassName="w-full"
-            innerClassName="flex items-center gap-1.5 w-max min-w-full justify-between"
+            innerClassName="flex items-center justify-between gap-1 w-full"
             items={[
               {
                 id: 'chapters',
@@ -990,7 +991,7 @@ export default function Home() {
                   setSelectedChapter(null);
                 },
                 className:
-                  'shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                  'flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
                 label: (
                   <>
                     <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -1035,7 +1036,7 @@ export default function Home() {
                 active: activeTab === 'exam',
                 onSelect: () => setActiveTab('exam'),
                 className:
-                  'shrink-0 flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                  'flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
                 label: (
                   <>
                     <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />

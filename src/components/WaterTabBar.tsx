@@ -16,6 +16,7 @@ interface WaterTabBarProps<T extends string> {
   innerClassName?: string;
   paddingPx?: number;
   ariaLabel?: string;
+  glideDurationMs?: number;
 }
 
 export default function WaterTabBar<T extends string>({
@@ -24,6 +25,7 @@ export default function WaterTabBar<T extends string>({
   innerClassName = 'flex items-center gap-1',
   paddingPx = 4,
   ariaLabel,
+  glideDurationMs = 920,
 }: WaterTabBarProps<T>) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -71,10 +73,10 @@ export default function WaterTabBar<T extends string>({
         setMoving(true);
         moveTimerRef.current = window.setTimeout(() => {
           setMoving(false);
-        }, 480);
+        }, glideDurationMs);
       });
     }
-  }, [activeKey]);
+  }, [activeKey, glideDurationMs]);
 
   useLayoutEffect(() => {
     syncGlider();
