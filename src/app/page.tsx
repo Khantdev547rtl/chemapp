@@ -23,6 +23,7 @@ import {
 } from '@/lib/storage';
 import QuizEngine, { getQuestionKey } from '@/components/QuizEngine';
 import FlashcardDeck from '@/components/FlashcardDeck';
+import WaterTabBar from '@/components/WaterTabBar';
 import ExamModeModal from '@/components/ExamModeModal';
 import ExamCountdownModule from '@/components/ExamCountdownModule';
 import {
@@ -503,26 +504,20 @@ export default function Home() {
 
                 {tab === 'chapters' && (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                      {FILTER_OPTIONS.map((opt) => {
-                        const active = filterType === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setFilterType(opt.id)}
-                            data-active={active ? 'true' : 'false'}
-                            className={`liquid-glass-tab px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap ${
-                              active
-                                ? ''
-                                : 'liquid-glass-btn text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <WaterTabBar
+                      ariaLabel="Question type filter"
+                      paddingPx={3}
+                      groupClassName="ios-glass rounded-full p-1 overflow-x-auto no-scrollbar max-w-full"
+                      innerClassName="flex items-center gap-1 w-max"
+                      items={FILTER_OPTIONS.map((opt) => ({
+                        id: opt.id,
+                        label: opt.label,
+                        active: filterType === opt.id,
+                        onSelect: () => setFilterType(opt.id),
+                        className:
+                          'px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                      }))}
+                    />
 
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ios-text-tertiary)]">
@@ -545,34 +540,40 @@ export default function Home() {
 
                 {tab === 'terms' && (
                   <div className="flex items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-1 p-1 rounded-full ios-glass">
-                      <button
-                        type="button"
-                        onClick={() => setTermsView('flashcards')}
-                        data-active={termsView === 'flashcards' ? 'true' : 'false'}
-                        className={`liquid-glass-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold ${
-                          termsView === 'flashcards'
-                            ? ''
-                            : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-                        }`}
-                      >
-                        <CreditCard className="w-3.5 h-3.5" />
-                        Flashcards
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTermsView('list')}
-                        data-active={termsView === 'list' ? 'true' : 'false'}
-                        className={`liquid-glass-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold ${
-                          termsView === 'list'
-                            ? ''
-                            : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-                        }`}
-                      >
-                        <BookOpen className="w-3.5 h-3.5" />
-                        List
-                      </button>
-                    </div>
+                    <WaterTabBar
+                      ariaLabel="Terms view mode"
+                      paddingPx={4}
+                      groupClassName="inline-flex items-center p-1 rounded-full ios-glass"
+                      innerClassName="flex items-center gap-1"
+                      items={[
+                        {
+                          id: 'flashcards',
+                          active: termsView === 'flashcards',
+                          onSelect: () => setTermsView('flashcards'),
+                          className:
+                            'inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                          label: (
+                            <>
+                              <CreditCard className="w-3.5 h-3.5" />
+                              <span>Flashcards</span>
+                            </>
+                          ),
+                        },
+                        {
+                          id: 'list',
+                          active: termsView === 'list',
+                          onSelect: () => setTermsView('list'),
+                          className:
+                            'inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                          label: (
+                            <>
+                              <BookOpen className="w-3.5 h-3.5" />
+                              <span>List</span>
+                            </>
+                          ),
+                        },
+                      ]}
+                    />
                     <span className="text-xs text-[var(--ios-text-tertiary)]">
                       {allFlattenedTerms.length} terms
                     </span>
@@ -780,46 +781,48 @@ export default function Home() {
 
             {tab === 'mistakes' && (
               <div className="space-y-5 ios-animate-in">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => setMistakesSubView('mistakes')}
-                    data-active={mistakesSubView === 'mistakes' ? 'true' : 'false'}
-                    className={`liquid-glass-tab px-3.5 py-1.5 text-xs font-semibold ${
-                      mistakesSubView === 'mistakes'
-                        ? ''
-                        : 'liquid-glass-btn text-[var(--ios-text-secondary)]'
-                    }`}
-                  >
-                    Mistakes ({mistakes.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMistakesSubView('bookmarks')}
-                    data-active={mistakesSubView === 'bookmarks' ? 'true' : 'false'}
-                    className={`liquid-glass-tab inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold ${
-                      mistakesSubView === 'bookmarks'
-                        ? ''
-                        : 'liquid-glass-btn text-[var(--ios-text-secondary)]'
-                    }`}
-                  >
-                    <Star className="w-3.5 h-3.5" />
-                    Saved ({bookmarkedQuestions.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMistakesSubView('mastery')}
-                    data-active={mistakesSubView === 'mastery' ? 'true' : 'false'}
-                    className={`liquid-glass-tab inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold ${
-                      mistakesSubView === 'mastery'
-                        ? ''
-                        : 'liquid-glass-btn text-[var(--ios-text-secondary)]'
-                    }`}
-                  >
-                    <BarChart3 className="w-3.5 h-3.5" />
-                    Mastery
-                  </button>
-                </div>
+                <WaterTabBar
+                  ariaLabel="Review sections"
+                  paddingPx={4}
+                  groupClassName="inline-flex items-center p-1 rounded-full ios-glass max-w-full overflow-x-auto no-scrollbar"
+                  innerClassName="flex items-center gap-1 w-max"
+                  items={[
+                    {
+                      id: 'mistakes',
+                      active: mistakesSubView === 'mistakes',
+                      onSelect: () => setMistakesSubView('mistakes'),
+                      className:
+                        'px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                      label: `Mistakes (${mistakes.length})`,
+                    },
+                    {
+                      id: 'bookmarks',
+                      active: mistakesSubView === 'bookmarks',
+                      onSelect: () => setMistakesSubView('bookmarks'),
+                      className:
+                        'inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                      label: (
+                        <>
+                          <Star className="w-3.5 h-3.5" />
+                          <span>Saved (${bookmarkedQuestions.length})</span>
+                        </>
+                      ),
+                    },
+                    {
+                      id: 'mastery',
+                      active: mistakesSubView === 'mastery',
+                      onSelect: () => setMistakesSubView('mastery'),
+                      className:
+                        'inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                      label: (
+                        <>
+                          <BarChart3 className="w-3.5 h-3.5" />
+                          <span>Mastery</span>
+                        </>
+                      ),
+                    },
+                  ]}
+                />
 
                 {mistakesSubView === 'mistakes' && (
                   <>
@@ -973,73 +976,75 @@ export default function Home() {
           aria-label="Bottom Navigation"
           className="pointer-events-auto max-w-2xl mx-auto rounded-full ios-glass border border-[var(--ios-border)] p-1.5 shadow-lg overflow-x-auto no-scrollbar"
         >
-          <div className="flex items-center gap-1.5 w-max min-w-full justify-between">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('home');
-                setTab('chapters');
-                setSelectedChapter(null);
-              }}
-              data-active={activeTab === 'home' && tab === 'chapters' ? 'true' : 'false'}
-              className={`liquid-glass-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                activeTab === 'home' && tab === 'chapters'
-                  ? ''
-                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span>Chapters</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('home');
-                setTab('terms');
-              }}
-              data-active={activeTab === 'home' && tab === 'terms' ? 'true' : 'false'}
-              className={`liquid-glass-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                activeTab === 'home' && tab === 'terms'
-                  ? ''
-                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span>Cards</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('home');
-                setTab('mistakes');
-              }}
-              data-active={activeTab === 'home' && tab === 'mistakes' ? 'true' : 'false'}
-              className={`liquid-glass-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                activeTab === 'home' && tab === 'mistakes'
-                  ? ''
-                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-              }`}
-            >
-              <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span>Review{mistakes.length > 0 ? ` (${mistakes.length})` : ''}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('exam')}
-              data-active={activeTab === 'exam' ? 'true' : 'false'}
-              className={`liquid-glass-tab shrink-0 flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                activeTab === 'exam'
-                  ? ''
-                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-              }`}
-            >
-              <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span>Exam (10.3–16.3)</span>
-            </button>
-          </div>
+          <WaterTabBar
+            paddingPx={6}
+            groupClassName="w-full"
+            innerClassName="flex items-center gap-1.5 w-max min-w-full justify-between"
+            items={[
+              {
+                id: 'chapters',
+                active: activeTab === 'home' && tab === 'chapters',
+                onSelect: () => {
+                  setActiveTab('home');
+                  setTab('chapters');
+                  setSelectedChapter(null);
+                },
+                className:
+                  'shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                label: (
+                  <>
+                    <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span>Chapters</span>
+                  </>
+                ),
+              },
+              {
+                id: 'terms',
+                active: activeTab === 'home' && tab === 'terms',
+                onSelect: () => {
+                  setActiveTab('home');
+                  setTab('terms');
+                },
+                className:
+                  'shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                label: (
+                  <>
+                    <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span>Cards</span>
+                  </>
+                ),
+              },
+              {
+                id: 'mistakes',
+                active: activeTab === 'home' && tab === 'mistakes',
+                onSelect: () => {
+                  setActiveTab('home');
+                  setTab('mistakes');
+                },
+                className:
+                  'shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                label: (
+                  <>
+                    <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span>Review{mistakes.length > 0 ? ` (${mistakes.length})` : ''}</span>
+                  </>
+                ),
+              },
+              {
+                id: 'exam',
+                active: activeTab === 'exam',
+                onSelect: () => setActiveTab('exam'),
+                className:
+                  'shrink-0 flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
+                label: (
+                  <>
+                    <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span>Exam (10.3–16.3)</span>
+                  </>
+                ),
+              },
+            ]}
+          />
         </nav>
       </div>
     </div>
