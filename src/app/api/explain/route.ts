@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server';
 
+const COZE_API_URL = 'https://api.coze.com';
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function POST(req: Request) {
   const token = process.env.COZE_API_TOKEN;
   const botId = process.env.COZE_BOT_ID;
-  const endpoint = (process.env.COZE_API_HOST || 'https://api.coze.com').replace(/\/$/, '');
 
   if (!token || !botId) {
     return NextResponse.json(
-      { error: 'Missing Coze API credentials in server environment.' },
+      { error: 'Missing COZE_API_TOKEN or COZE_BOT_ID in server environment.' },
       { status: 500 }
     );
   }
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       `Correct answer: ${correctAnswer}`,
     ].join('\n');
 
-    const initRes = await fetch(`${endpoint}/v3/chat`, {
+    const initRes = await fetch(`${COZE_API_URL}/v3/chat`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
       await sleep(250);
       attempts += 1;
       const pollRes = await fetch(
-        `${endpoint}/v3/chat/retrieve?conversation_id=${encodeURIComponent(
+        `${COZE_API_URL}/v3/chat/retrieve?conversation_id=${encodeURIComponent(
           conversationId
         )}&chat_id=${encodeURIComponent(chatId)}`,
         {
@@ -89,7 +89,7 @@ export async function POST(req: Request) {
     }
 
     const listRes = await fetch(
-      `${endpoint}/v3/chat/message/list?conversation_id=${encodeURIComponent(
+      `${COZE_API_URL}/v3/chat/message/list?conversation_id=${encodeURIComponent(
         conversationId
       )}&chat_id=${encodeURIComponent(chatId)}`,
       {
