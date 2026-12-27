@@ -71,6 +71,8 @@ export default function QuizEngine({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [overriddenCorrect, setOverriddenCorrect] = useState(false);
   const [nearTypo, setNearTypo] = useState(false);
+  const [aiExplanation, setAiExplanation] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
   const [flaggedIds, setFlaggedIds] = useState<string[]>([]);
@@ -160,7 +162,33 @@ export default function QuizEngine({
     });
   };
 
+  const handleAskCoze = async () => {
+    if (!currentQ || aiLoading) return;
+    setAiLoading(true);
+    setAiExplanation(null);
+    try {
+      const given = activeType === "FILL_IN_THE_BLANKS" ? userAnswer : selectedOption || "";
+      const res = await fetch("/api/explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: currentQ.question,
+          userAnswer: given,
+          correctAnswer: currentQ.answer,
+          chapter: currentQ.sourceLabel || title,
+        }),
+      });
+      const data = await res.json();
+      setAiExplanation(data.explanation || data.error || "ရှင်းလင်းချက် ရယူ၍ မရပါ။");
+    } catch {
+      setAiExplanation("AI ဆီ ချိတ်ဆက်ရာတွင် အင်တာနက် ပြဿနာ ဖြစ်နေပါသည်။");
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   const handleNext = () => {
+    setAiExplanation(null);
     const nextTurn = turn + 1;
     setTurn(nextTurn);
 
@@ -183,6 +211,7 @@ export default function QuizEngine({
       setIsSubmitted(false);
       setOverriddenCorrect(false);
       setNearTypo(false);
+    setAiExplanation(null);
       playFeedbackTone('click', muted);
     } else {
       setFinished(true);
@@ -594,6 +623,17 @@ export default function QuizEngine({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                {!isCorrect && (
+                  <button
+                    type="button"
+                    onClick={handleAskCoze}
+                    disabled={aiLoading}
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full border border-[var(--ios-accent)]/40 bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] text-xs font-semibold active:scale-95 transition disabled:opacity-60"
+                  >
+                    {aiLoading ? "Thinking..." : "Ask AI Why"}
+                  </button>
+                )}
+
                 {!isCorrect && !isLocked && (
                   <button
                     type="button"
@@ -615,6 +655,11 @@ export default function QuizEngine({
                 </button>
               </div>
             </div>
+            {aiExplanation && (
+              <div className="mt-3 p-3.5 ios-squircle border border-[var(--ios-hairline)] bg-[var(--ios-card)] text-xs sm:text-sm leading-relaxed text-[var(--ios-text)]">
+                <ChemText text={aiExplanation} />
+              </div>
+            )}
           </div>
         )}
       </div>
