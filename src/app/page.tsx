@@ -399,7 +399,7 @@ export default function Home() {
               Grade 12 Objective Bank
             </span>
             <h1 className="text-lg sm:text-xl font-bold tracking-tight truncate leading-tight">
-              Chemistry
+              TTPT-Study
             </h1>
           </div>
 

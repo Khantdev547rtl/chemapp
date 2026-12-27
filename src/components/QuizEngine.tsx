@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { BaseQuestion, QuestionType } from '@/types/quiz';
 import { gradeAnswerSmart } from '@/lib/grading';
 import { playFeedbackTone } from '@/lib/sound';
+import { getCachedAiExplanation, saveCachedAiExplanation } from '@/lib/storage';
 import ChemText from '@/components/ChemText';
 import {
   ArrowLeft,
@@ -16,6 +17,7 @@ import {
   SkipForward,
   Clock,
   Check,
+  Sparkles,
 } from 'lucide-react';
 
 interface QuizEngineProps {
@@ -93,7 +95,6 @@ export default function QuizEngine({
   const progress =
     queue.length > 0 ? ((currentIndex + (isSubmitted ? 1 : 0)) / queue.length) * 100 : 0;
 
-  // Timer: update finished only inside the interval callback
   useEffect(() => {
     if (secondsLeft === null || finished || secondsLeft <= 0) return;
     const timer = window.setInterval(() => {
@@ -116,6 +117,42 @@ export default function QuizEngine({
   }, [isSubmitted, currentQ, activeType, userAnswer, selectedOption]);
 
   const isCorrect = baseCorrect || overriddenCorrect;
+
+  const fetchShortReason = async (q: BaseQuestion, given: string, qType: QuestionType) => {
+    const cacheKey = `${getQuestionKey(q, qType)}::${given.trim().toLowerCase()}`;
+    setAiLoading(true);
+    setAiExplanation(null);
+
+    try {
+      const cached = await getCachedAiExplanation(cacheKey);
+      if (cached) {
+        setAiExplanation(cached);
+        setAiLoading(false);
+        return;
+      }
+
+      const res = await fetch('/api/explain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: q.question,
+          userAnswer: given,
+          correctAnswer: q.answer,
+          chapter: q.sourceLabel || title,
+        }),
+      });
+      const data = await res.json();
+      const note = data.explanation || data.error || 'Could not load reason.';
+      setAiExplanation(note);
+      if (data.explanation) {
+        await saveCachedAiExplanation(cacheKey, data.explanation);
+      }
+    } catch {
+      setAiExplanation('Offline or network error while fetching note.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   const handleCheck = (overrideVal?: string) => {
     if (!currentQ || isSubmitted) return;
@@ -146,6 +183,8 @@ export default function QuizEngine({
         ...pool,
         { q: { ...currentQ, type: activeType }, dueTurn: turn + 3 },
       ]);
+      // Automatically fetch short cached Chemistry reason on wrong answer
+      void fetchShortReason(currentQ, val, activeType);
     }
     setHistory((h) => [...h, { q: currentQ, user: val, ok: graded.isMatch }]);
   };
@@ -162,33 +201,7 @@ export default function QuizEngine({
     });
   };
 
-  const handleAskCoze = async () => {
-    if (!currentQ || aiLoading) return;
-    setAiLoading(true);
-    setAiExplanation(null);
-    try {
-      const given = activeType === "FILL_IN_THE_BLANKS" ? userAnswer : selectedOption || "";
-      const res = await fetch("/api/explain", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          question: currentQ.question,
-          userAnswer: given,
-          correctAnswer: currentQ.answer,
-          chapter: currentQ.sourceLabel || title,
-        }),
-      });
-      const data = await res.json();
-      setAiExplanation(data.explanation || data.error || "ရှင်းလင်းချက် ရယူ၍ မရပါ။");
-    } catch {
-      setAiExplanation("AI ဆီ ချိတ်ဆက်ရာတွင် အင်တာနက် ပြဿနာ ဖြစ်နေပါသည်။");
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
   const handleNext = () => {
-    setAiExplanation(null);
     const nextTurn = turn + 1;
     setTurn(nextTurn);
 
@@ -211,7 +224,8 @@ export default function QuizEngine({
       setIsSubmitted(false);
       setOverriddenCorrect(false);
       setNearTypo(false);
-    setAiExplanation(null);
+      setAiExplanation(null);
+      setAiLoading(false);
       playFeedbackTone('click', muted);
     } else {
       setFinished(true);
@@ -221,6 +235,9 @@ export default function QuizEngine({
   const handleSkip = () => {
     if (!currentQ || isSubmitted) return;
     playFeedbackTone('skip', muted);
+    // Memorize skipped question in Mistake Bank for future mistake practice
+    onRecordMistake?.(currentQ, '[Skipped]', activeType);
+    onRecordAttempt?.(currentQ.sourceLabel || title, activeType, false);
     setSpacedPool((pool) => [
       ...pool,
       { q: { ...currentQ, type: activeType }, dueTurn: turn + 2 },
@@ -236,7 +253,6 @@ export default function QuizEngine({
     );
   };
 
-  // Keep latest handlers in a ref so the keydown listener stays lightweight and lint-clean
   const handlersRef = useRef({ handleCheck, handleSkip, handleNext });
   useEffect(() => {
     handlersRef.current = { handleCheck, handleSkip, handleNext };
@@ -283,6 +299,8 @@ export default function QuizEngine({
     setIsSubmitted(false);
     setOverriddenCorrect(false);
     setNearTypo(false);
+    setAiExplanation(null);
+    setAiLoading(false);
     setScore(0);
     setFinished(false);
     setHistory([]);
@@ -575,7 +593,7 @@ export default function QuizEngine({
 
         {!isSubmitted && (
           <div className="mt-5 flex items-center justify-between text-xs text-[var(--ios-text-tertiary)]">
-            <span>Shortcuts: 1/2 True-False • A-D MCQ • S Skip • Enter Next</span>
+            <span>Shortcuts: 1/2 True-False • A-D MCQ • S Skip (saved to Mistakes) • Enter Next</span>
             <button
               type="button"
               onClick={handleSkip}
@@ -623,17 +641,6 @@ export default function QuizEngine({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                {!isCorrect && (
-                  <button
-                    type="button"
-                    onClick={handleAskCoze}
-                    disabled={aiLoading}
-                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full border border-[var(--ios-accent)]/40 bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] text-xs font-semibold active:scale-95 transition disabled:opacity-60"
-                  >
-                    {aiLoading ? "Thinking..." : "Ask AI Why"}
-                  </button>
-                )}
-
                 {!isCorrect && !isLocked && (
                   <button
                     type="button"
@@ -655,9 +662,18 @@ export default function QuizEngine({
                 </button>
               </div>
             </div>
-            {aiExplanation && (
-              <div className="mt-3 p-3.5 ios-squircle border border-[var(--ios-hairline)] bg-[var(--ios-card)] text-xs sm:text-sm leading-relaxed text-[var(--ios-text)]">
-                <ChemText text={aiExplanation} />
+
+            {!isCorrect && (aiLoading || aiExplanation) && (
+              <div className="mt-3 p-3 ios-squircle border border-[var(--ios-hairline)] bg-[var(--ios-card)] text-xs sm:text-sm leading-relaxed text-[var(--ios-text)]">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-accent)] mb-1">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Quick Note</span>
+                </div>
+                {aiLoading ? (
+                  <p className="text-[var(--ios-text-secondary)]">Checking reason...</p>
+                ) : (
+                  <ChemText text={aiExplanation || ''} />
+                )}
               </div>
             )}
           </div>

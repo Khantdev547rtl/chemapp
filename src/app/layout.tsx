@@ -3,13 +3,13 @@ import './globals.css';
 import PwaRegister from '@/components/PwaRegister';
 
 export const metadata: Metadata = {
-  title: 'Grade 12 Chemistry — Quiz & Flashcards',
+  title: 'TTPT-Study',
   description: 'iOS-styled Grade 12 Chemistry objective quiz bank, flashcards, and exam simulation.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Chem G12',
+    title: 'TTPT-Study',
   },
 };
 
