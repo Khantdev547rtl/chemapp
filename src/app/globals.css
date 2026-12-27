@@ -271,3 +271,21 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+
+/* Smooth Sliding Bottom Nav Pill */
+.bottom-nav-water .water-pill-glider {
+  transform: translateX(var(--water-to, 0px)) !important;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.bottom-nav-water .water-pill-glider.is-moving {
+  animation: none !important;
+}
+
+.bottom-nav-water .water-pill-glider::before {
+  animation: none !important;
+  opacity: 0.45;
+}

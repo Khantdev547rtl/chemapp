@@ -978,8 +978,8 @@ export default function Home() {
         >
           <WaterTabBar
             paddingPx={6}
-            glideDurationMs={920}
-            groupClassName="w-full"
+            glideDurationMs={460}
+            groupClassName="w-full bottom-nav-water"
             innerClassName="flex items-center justify-between gap-1 w-full"
             items={[
               {
