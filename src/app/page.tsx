@@ -24,6 +24,7 @@ import {
 import QuizEngine, { getQuestionKey } from '@/components/QuizEngine';
 import FlashcardDeck from '@/components/FlashcardDeck';
 import ExamModeModal from '@/components/ExamModeModal';
+import ExamCountdownModule from '@/components/ExamCountdownModule';
 import {
   BookOpen,
   ChevronRight,
@@ -43,6 +44,8 @@ import {
   GraduationCap,
   BarChart3,
   Star,
+  Calendar,
+  Home as HomeIcon,
 } from 'lucide-react';
 
 interface ActiveQuiz {
@@ -81,6 +84,8 @@ export default function Home() {
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null);
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null);
   const [examModalOpen, setExamModalOpen] = useState(false);
+  const [examPopupOpen, setExamPopupOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'home' | 'exam'>('home');
   const [tab, setTab] = useState<MainTab>('chapters');
   const [termsView, setTermsView] = useState<'list' | 'flashcards'>('flashcards');
   const [mistakesSubView, setMistakesSubView] = useState<'mistakes' | 'bookmarks' | 'mastery'>(
@@ -119,7 +124,6 @@ export default function Home() {
     }
   }, [mistakes]);
 
-  // IndexedDB cache first for fast cold load + offline support, then refresh from network
   useEffect(() => {
     let active = true;
     loadCachedChaptersFromIDB().then((cached) => {
@@ -377,6 +381,7 @@ export default function Home() {
           onClose={() => setExamModalOpen(false)}
           onStartExam={({ title, questions, durationMinutes, lockAfterSubmit }) => {
             setExamModalOpen(false);
+            setActiveTab('home');
             setActiveQuiz({
               title,
               subtitle: `${questions.length} Questions • Timed`,
@@ -391,34 +396,45 @@ export default function Home() {
         />
       )}
 
-      {/* Sticky iOS Top Navigation Bar */}
-      <header className="sticky top-0 z-40 w-full ios-glass border-x-0 border-t-0">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight truncate leading-tight">
-              TTPT-Study
-            </h1>
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--ios-accent)] block leading-none mb-1">
-              Grade 12 Objectives Application
-            </span>
-           
+      <header className="sticky top-0 z-40 w-full pt-2.5 sm:pt-3.5 px-3.5 sm:px-6 lg:px-8 pointer-events-none">
+        <div className="pointer-events-auto max-w-6xl mx-auto h-14 sm:h-15 px-3.5 sm:px-5 rounded-full ios-glass flex items-center justify-between gap-3 shadow-sm">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--ios-accent)] shrink-0" />
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-bold tracking-tight truncate leading-none">
+                TTPT-Study
+              </h1>
+              <span className="text-[10px] font-medium tracking-wider uppercase text-[var(--ios-text-tertiary)] hidden sm:block mt-0.5 leading-none">
+                Grade 12 Chemistry
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setExamPopupOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[var(--ios-bg)]/80 border border-[var(--ios-border)] text-xs font-semibold active:scale-95 transition"
+            >
+              <Calendar className="w-3.5 h-3.5 text-[var(--ios-accent)] shrink-0" />
+              <span className="hidden sm:inline">Mar 10–16</span>
+              <span className="sm:hidden">Dates</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setExamModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs font-semibold active:scale-95 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs font-semibold active:scale-95 transition shadow-xs"
             >
-              <GraduationCap className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Exam Mode</span>
+              <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+              <span>Exam</span>
             </button>
 
             <button
               type="button"
               onClick={handleToggleMute}
               aria-label="Toggle sound feedback"
-              className="ios-surface ios-surface-interactive w-10 h-10 rounded-full flex items-center justify-center"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[var(--ios-bg)]/70 border border-[var(--ios-hairline)] flex items-center justify-center active:scale-95 transition"
             >
               {muted ? (
                 <VolumeX className="w-4 h-4 text-[var(--ios-text-tertiary)]" />
@@ -431,7 +447,7 @@ export default function Home() {
               type="button"
               onClick={() => setIsDark((prev) => !prev)}
               aria-label="Toggle color mode"
-              className="ios-surface ios-surface-interactive w-10 h-10 rounded-full flex items-center justify-center"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[var(--ios-bg)]/70 border border-[var(--ios-hairline)] flex items-center justify-center active:scale-95 transition"
             >
               {isDark ? (
                 <Sun className="w-4 h-4 text-[#FFD60A]" />
@@ -443,557 +459,603 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-36 ios-animate-in">
-        {!selectedChapter && tab !== 'mistakes' && (
-          <div className="space-y-3.5 mb-6 sm:mb-8">
-            <div className="relative flex items-center">
-              <Search className="w-4 h-4 text-[var(--ios-text-tertiary)] absolute left-4 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={
-                  tab === 'chapters'
-                    ? 'Search chapters or topics...'
-                    : 'Search chemistry terms or definitions...'
-                }
-                className="w-full pl-11 pr-10 py-3 rounded-2xl ios-surface text-sm text-[var(--ios-text)] placeholder-[var(--ios-text-tertiary)] focus:outline-none focus:border-[var(--ios-accent)] transition"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-3 p-1 rounded-full text-[var(--ios-text-tertiary)] hover:text-[var(--ios-text)] transition"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
+      {examPopupOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setExamPopupOpen(false)}
+        >
+          <div className="w-full max-w-xl" onClick={(e) => e.stopPropagation()}>
+            <ExamCountdownModule variant="modal" onClose={() => setExamPopupOpen(false)} />
+          </div>
+        </div>
+      )}
 
-            {tab === 'chapters' && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                  {FILTER_OPTIONS.map((opt) => {
-                    const active = filterType === opt.id;
-                    return (
+      <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-36 ios-animate-in">
+        {activeTab === 'exam' ? (
+          <ExamCountdownModule variant="page" />
+        ) : (
+          <>
+            {!selectedChapter && tab !== 'mistakes' && (
+              <div className="space-y-3.5 mb-6 sm:mb-8">
+                <div className="relative flex items-center">
+                  <Search className="w-4 h-4 text-[var(--ios-text-tertiary)] absolute left-4 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={
+                      tab === 'chapters'
+                        ? 'Search chapters or topics...'
+                        : 'Search chemistry terms or definitions...'
+                    }
+                    className="w-full pl-11 pr-10 py-3 rounded-2xl ios-surface text-sm text-[var(--ios-text)] placeholder-[var(--ios-text-tertiary)] focus:outline-none focus:border-[var(--ios-accent)] transition"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-3 p-1 rounded-full text-[var(--ios-text-tertiary)] hover:text-[var(--ios-text)] transition"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                {tab === 'chapters' && (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                      {FILTER_OPTIONS.map((opt) => {
+                        const active = filterType === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setFilterType(opt.id)}
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap active:scale-95 transition ${
+                              active
+                                ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-sm'
+                                : 'ios-surface text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ios-text-tertiary)]">
+                        <Shuffle className="w-3.5 h-3.5 text-[var(--ios-accent)]" />
+                        Random Mix:
+                      </span>
+                      {[10, 20, 30].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => startRandomDrill(n)}
+                          className="px-3 py-1 rounded-full ios-surface ios-surface-interactive text-xs font-semibold"
+                        >
+                          {n}Q
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {tab === 'terms' && (
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="inline-flex items-center p-1 rounded-full ios-surface">
                       <button
-                        key={opt.id}
                         type="button"
-                        onClick={() => setFilterType(opt.id)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap active:scale-95 transition ${
-                          active
-                            ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-sm'
-                            : 'ios-surface text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+                        onClick={() => setTermsView('flashcards')}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                          termsView === 'flashcards'
+                            ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
+                            : 'text-[var(--ios-text-secondary)]'
                         }`}
                       >
-                        {opt.label}
+                        <CreditCard className="w-3.5 h-3.5" />
+                        Flashcards
                       </button>
-                    );
-                  })}
-                </div>
+                      <button
+                        type="button"
+                        onClick={() => setTermsView('list')}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                          termsView === 'list'
+                            ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
+                            : 'text-[var(--ios-text-secondary)]'
+                        }`}
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        List
+                      </button>
+                    </div>
+                    <span className="text-xs text-[var(--ios-text-tertiary)]">
+                      {allFlattenedTerms.length} terms
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
 
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ios-text-tertiary)]">
-                    <Shuffle className="w-3.5 h-3.5 text-[var(--ios-accent)]" />
-                    Random Mix:
-                  </span>
-                  {[10, 20, 30].map((n) => (
+            {tab === 'chapters' && !selectedChapter && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                {filteredChapters.map((ch, idx) => {
+                  const visibleSets = getAllSetsForChapter(ch);
+                  const questionCount = visibleSets.reduce((acc, qs) => acc + qs.questions.length, 0);
+
+                  return (
                     <button
-                      key={n}
+                      key={idx}
                       type="button"
-                      onClick={() => startRandomDrill(n)}
-                      className="px-3 py-1 rounded-full ios-surface ios-surface-interactive text-xs font-semibold"
+                      onClick={() => setSelectedChapter(ch)}
+                      className="w-full ios-surface ios-surface-interactive p-5 sm:p-6 text-left flex items-center justify-between gap-4 group"
                     >
-                      {n}Q
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
+                            {ch.chapter}
+                          </span>
+                          {ch.pages && (
+                            <span className="text-[11px] text-[var(--ios-text-tertiary)]">
+                              p.{ch.pages}
+                            </span>
+                          )}
+                        </div>
+                        <h2 className="text-base sm:text-lg font-semibold leading-snug pt-0.5">
+                          {ch.title}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)]">
+                          {visibleSets.length} {visibleSets.length === 1 ? 'set' : 'sets'} •{' '}
+                          {questionCount} questions
+                        </p>
+                      </div>
+
+                      <div className="w-9 h-9 rounded-full bg-[var(--ios-bg)] border border-[var(--ios-hairline)] flex items-center justify-center shrink-0 group-hover:border-[var(--ios-accent)] transition">
+                        <ChevronRight className="w-4 h-4 text-[var(--ios-text-tertiary)] group-hover:text-[var(--ios-accent)] group-hover:translate-x-0.5 transition" />
+                      </div>
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             )}
 
-            {tab === 'terms' && (
-              <div className="flex items-center justify-between gap-2">
-                <div className="inline-flex items-center p-1 rounded-full ios-surface">
+            {tab === 'chapters' && selectedChapter && (
+              <div className="space-y-6 ios-animate-in">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
                   <button
                     type="button"
-                    onClick={() => setTermsView('flashcards')}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                      termsView === 'flashcards'
-                        ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
-                        : 'text-[var(--ios-text-secondary)]'
-                    }`}
+                    onClick={() => setSelectedChapter(null)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full ios-glass text-sm font-medium text-[var(--ios-accent)] active:scale-95 transition"
                   >
-                    <CreditCard className="w-3.5 h-3.5" />
-                    Flashcards
+                    <ArrowLeft className="w-4 h-4" />
+                    All Chapters
                   </button>
+
                   <button
                     type="button"
-                    onClick={() => setTermsView('list')}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                      termsView === 'list'
-                        ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
-                        : 'text-[var(--ios-text-secondary)]'
-                    }`}
+                    onClick={() => startRandomDrill(15, [selectedChapter])}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold active:scale-95 transition"
                   >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    List
+                    <Shuffle className="w-3.5 h-3.5" />
+                    Random 15Q Drill
                   </button>
                 </div>
-                <span className="text-xs text-[var(--ios-text-tertiary)]">
-                  {allFlattenedTerms.length} terms
-                </span>
-              </div>
-            )}
-          </div>
-        )}
 
-        {/* CHAPTER LIST */}
-        {tab === 'chapters' && !selectedChapter && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-            {filteredChapters.map((ch, idx) => {
-              const visibleSets = getAllSetsForChapter(ch);
-              const questionCount = visibleSets.reduce((acc, qs) => acc + qs.questions.length, 0);
-
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setSelectedChapter(ch)}
-                  className="w-full ios-surface ios-surface-interactive p-5 sm:p-6 text-left flex items-center justify-between gap-4 group"
-                >
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
-                        {ch.chapter}
-                      </span>
-                      {ch.pages && (
-                        <span className="text-[11px] text-[var(--ios-text-tertiary)]">
-                          p.{ch.pages}
-                        </span>
-                      )}
-                    </div>
-                    <h2 className="text-base sm:text-lg font-semibold leading-snug pt-0.5">
-                      {ch.title}
-                    </h2>
-                    <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)]">
-                      {visibleSets.length} {visibleSets.length === 1 ? 'set' : 'sets'} •{' '}
-                      {questionCount} questions
+                <div className="ios-surface p-5 sm:p-7">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] mb-2">
+                    {selectedChapter.chapter}
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+                    {selectedChapter.title}
+                  </h2>
+                  {selectedChapter.introduction && (
+                    <p className="text-sm text-[var(--ios-text-secondary)] mt-3 leading-relaxed">
+                      {selectedChapter.introduction}
                     </p>
+                  )}
+                </div>
+
+                {selectedChapter.question_sets && selectedChapter.question_sets.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {selectedChapter.question_sets.map((qs, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() =>
+                          setActiveQuiz({
+                            title: selectedChapter.chapter,
+                            subtitle: formatType(qs.type),
+                            type: qs.type,
+                            instruction: qs.instruction,
+                            questions: qs.questions.map((q) => ({
+                              ...q,
+                              sourceLabel: selectedChapter.chapter,
+                            })),
+                          })
+                        }
+                        className="w-full ios-surface ios-surface-interactive p-4 sm:p-5 text-left flex items-center justify-between gap-3"
+                      >
+                        <div>
+                          <p className="text-sm sm:text-base font-semibold">
+                            {formatType(qs.type)} {qs.set ? `(Set ${qs.set})` : ''}
+                          </p>
+                          <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
+                            {qs.questions.length} questions
+                          </p>
+                        </div>
+                        <div className="w-9 h-9 rounded-full bg-[var(--ios-accent-soft)] flex items-center justify-center shrink-0">
+                          <ListChecks className="w-4 h-4 text-[var(--ios-accent)]" />
+                        </div>
+                      </button>
+                    ))}
                   </div>
+                )}
 
-                  <div className="w-9 h-9 rounded-full bg-[var(--ios-bg)] border border-[var(--ios-hairline)] flex items-center justify-center shrink-0 group-hover:border-[var(--ios-accent)] transition">
-                    <ChevronRight className="w-4 h-4 text-[var(--ios-text-tertiary)] group-hover:text-[var(--ios-accent)] group-hover:translate-x-0.5 transition" />
+                {selectedChapter.sections && selectedChapter.sections.length > 0 && (
+                  <div className="space-y-6">
+                    {selectedChapter.sections.map((sec, sIdx) => (
+                      <div key={sIdx} className="space-y-3">
+                        <div className="px-1">
+                          <p className="text-xs font-semibold text-[var(--ios-text-tertiary)] uppercase tracking-wider">
+                            {sec.section}
+                          </p>
+                          <h3 className="text-sm sm:text-base font-semibold">{sec.title}</h3>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                          {sec.question_sets.map((qs, qIdx) => (
+                            <button
+                              key={qIdx}
+                              type="button"
+                              onClick={() =>
+                                setActiveQuiz({
+                                  title: `${selectedChapter.chapter} • ${sec.section}`,
+                                  subtitle: formatType(qs.type),
+                                  type: qs.type,
+                                  instruction: qs.instruction,
+                                  questions: qs.questions.map((q) => ({
+                                    ...q,
+                                    sourceLabel: selectedChapter.chapter,
+                                  })),
+                                })
+                              }
+                              className="w-full ios-surface ios-surface-interactive p-4 sm:p-5 text-left flex items-center justify-between gap-3"
+                            >
+                              <div>
+                                <p className="text-sm sm:text-base font-semibold">
+                                  {formatType(qs.type)}
+                                </p>
+                                <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
+                                  {qs.questions.length} questions
+                                </p>
+                              </div>
+                              <div className="w-9 h-9 rounded-full bg-[var(--ios-accent-soft)] flex items-center justify-center shrink-0">
+                                <ListChecks className="w-4 h-4 text-[var(--ios-accent)]" />
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* CHAPTER DETAIL */}
-        {tab === 'chapters' && selectedChapter && (
-          <div className="space-y-6 ios-animate-in">
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setSelectedChapter(null)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full ios-glass text-sm font-medium text-[var(--ios-accent)] active:scale-95 transition"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                All Chapters
-              </button>
-
-              <button
-                type="button"
-                onClick={() => startRandomDrill(15, [selectedChapter])}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold active:scale-95 transition"
-              >
-                <Shuffle className="w-3.5 h-3.5" />
-                Random 15Q Drill
-              </button>
-            </div>
-
-            <div className="ios-surface p-5 sm:p-7">
-              <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] mb-2">
-                {selectedChapter.chapter}
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
-                {selectedChapter.title}
-              </h2>
-              {selectedChapter.introduction && (
-                <p className="text-sm text-[var(--ios-text-secondary)] mt-3 leading-relaxed">
-                  {selectedChapter.introduction}
-                </p>
-              )}
-            </div>
-
-            {selectedChapter.question_sets && selectedChapter.question_sets.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {selectedChapter.question_sets.map((qs, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() =>
-                      setActiveQuiz({
-                        title: selectedChapter.chapter,
-                        subtitle: formatType(qs.type),
-                        type: qs.type,
-                        instruction: qs.instruction,
-                        questions: qs.questions.map((q) => ({
-                          ...q,
-                          sourceLabel: selectedChapter.chapter,
-                        })),
-                      })
-                    }
-                    className="w-full ios-surface ios-surface-interactive p-4 sm:p-5 text-left flex items-center justify-between gap-3"
-                  >
-                    <div>
-                      <p className="text-sm sm:text-base font-semibold">
-                        {formatType(qs.type)} {qs.set ? `(Set ${qs.set})` : ''}
-                      </p>
-                      <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
-                        {qs.questions.length} questions
-                      </p>
-                    </div>
-                    <div className="w-9 h-9 rounded-full bg-[var(--ios-accent-soft)] flex items-center justify-center shrink-0">
-                      <ListChecks className="w-4 h-4 text-[var(--ios-accent)]" />
-                    </div>
-                  </button>
-                ))}
+                )}
               </div>
             )}
 
-            {selectedChapter.sections && selectedChapter.sections.length > 0 && (
-              <div className="space-y-6">
-                {selectedChapter.sections.map((sec, sIdx) => (
-                  <div key={sIdx} className="space-y-3">
-                    <div className="px-1">
-                      <p className="text-xs font-semibold text-[var(--ios-text-tertiary)] uppercase tracking-wider">
-                        {sec.section}
-                      </p>
-                      <h3 className="text-sm sm:text-base font-semibold">{sec.title}</h3>
+            {tab === 'terms' && termsView === 'flashcards' && (
+              <FlashcardDeck terms={allFlattenedTerms} />
+            )}
+
+            {tab === 'terms' && termsView === 'list' && (
+              <div className="space-y-7 ios-animate-in">
+                {filteredTermGroups.map(({ chapter: ch, terms }, idx) => (
+                  <div key={idx} className="space-y-3">
+                    <div className="flex items-center justify-between px-1">
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
+                        {ch.chapter} — {ch.title}
+                      </h2>
+                      <span className="text-[11px] font-medium text-[var(--ios-text-tertiary)]">
+                        {terms.length}
+                      </span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {sec.question_sets.map((qs, qIdx) => (
-                        <button
-                          key={qIdx}
-                          type="button"
-                          onClick={() =>
-                            setActiveQuiz({
-                              title: `${selectedChapter.chapter} • ${sec.section}`,
-                              subtitle: formatType(qs.type),
-                              type: qs.type,
-                              instruction: qs.instruction,
-                              questions: qs.questions.map((q) => ({
-                                ...q,
-                                sourceLabel: selectedChapter.chapter,
-                              })),
-                            })
-                          }
-                          className="w-full ios-surface ios-surface-interactive p-4 sm:p-5 text-left flex items-center justify-between gap-3"
-                        >
-                          <div>
-                            <p className="text-sm sm:text-base font-semibold">
-                              {formatType(qs.type)}
-                            </p>
-                            <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
-                              {qs.questions.length} questions
-                            </p>
-                          </div>
-                          <div className="w-9 h-9 rounded-full bg-[var(--ios-accent-soft)] flex items-center justify-center shrink-0">
-                            <ListChecks className="w-4 h-4 text-[var(--ios-accent)]" />
-                          </div>
-                        </button>
+                      {terms.map((kt, kIdx) => (
+                        <div key={kIdx} className="ios-surface p-4 sm:p-5">
+                          <p className="text-sm sm:text-base font-semibold text-[var(--ios-text)]">
+                            {kt.term}
+                          </p>
+                          <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-1.5 leading-relaxed">
+                            {kt.definition}
+                          </p>
+                        </div>
                       ))}
                     </div>
                   </div>
                 ))}
               </div>
             )}
-          </div>
-        )}
 
-        {/* FLASHCARDS / TERMS */}
-        {tab === 'terms' && termsView === 'flashcards' && (
-          <FlashcardDeck terms={allFlattenedTerms} />
-        )}
-
-        {tab === 'terms' && termsView === 'list' && (
-          <div className="space-y-7 ios-animate-in">
-            {filteredTermGroups.map(({ chapter: ch, terms }, idx) => (
-              <div key={idx} className="space-y-3">
-                <div className="flex items-center justify-between px-1">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
-                    {ch.chapter} — {ch.title}
-                  </h2>
-                  <span className="text-[11px] font-medium text-[var(--ios-text-tertiary)]">
-                    {terms.length}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  {terms.map((kt, kIdx) => (
-                    <div key={kIdx} className="ios-surface p-4 sm:p-5">
-                      <p className="text-sm sm:text-base font-semibold text-[var(--ios-text)]">
-                        {kt.term}
-                      </p>
-                      <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-1.5 leading-relaxed">
-                        {kt.definition}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* MISTAKES / BOOKMARKS / MASTERY */}
-        {tab === 'mistakes' && (
-          <div className="space-y-5 ios-animate-in">
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setMistakesSubView('mistakes')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                  mistakesSubView === 'mistakes'
-                    ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
-                    : 'ios-surface text-[var(--ios-text-secondary)]'
-                }`}
-              >
-                Mistakes ({mistakes.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setMistakesSubView('bookmarks')}
-                className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                  mistakesSubView === 'bookmarks'
-                    ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
-                    : 'ios-surface text-[var(--ios-text-secondary)]'
-                }`}
-              >
-                <Star className="w-3.5 h-3.5" />
-                Saved ({bookmarkedQuestions.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setMistakesSubView('mastery')}
-                className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                  mistakesSubView === 'mastery'
-                    ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
-                    : 'ios-surface text-[var(--ios-text-secondary)]'
-                }`}
-              >
-                <BarChart3 className="w-3.5 h-3.5" />
-                Mastery
-              </button>
-            </div>
-
-            {mistakesSubView === 'mistakes' && (
-              <>
-                <div className="ios-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-lg sm:text-xl font-bold">Mistake Bank</h2>
-                    <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
-                      {mistakes.length} saved questions from missed attempts
-                    </p>
-                  </div>
-                  {mistakes.length > 0 && (
-                    <div className="flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={startMistakeDrill}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold active:scale-95 transition"
-                      >
-                        <Shuffle className="w-4 h-4" />
-                        Practice All
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setMistakes([])}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-[var(--ios-border)] text-xs sm:text-sm font-medium text-[var(--ios-text-secondary)] hover:text-[#FF3B30] transition"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                        Clear
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {mistakes.length === 0 ? (
-                  <div className="ios-surface p-8 text-center">
-                    <p className="text-sm text-[var(--ios-text-secondary)]">
-                      No mistakes recorded yet.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {mistakes.map((m) => (
-                      <div key={m.id} className="ios-surface p-4 sm:p-5 space-y-2">
-                        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
-                          <span>{m.chapter}</span>
-                          <span>Missed {m.wrongCount}x</span>
-                        </div>
-                        <p className="text-sm font-semibold leading-snug">{m.question.question}</p>
-                        <p className="text-xs text-[#D70015] dark:text-[#FF453A]">
-                          Last answer: {m.userAnswer}
-                        </p>
-                        <p className="text-xs text-[var(--ios-text-secondary)]">
-                          Correct:{' '}
-                          <span className="font-semibold text-[var(--ios-text)]">
-                            {m.question.answer}
-                          </span>
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-
-            {mistakesSubView === 'bookmarks' && (
-              <div className="space-y-4">
-                {bookmarkedQuestions.length > 0 && (
+            {tab === 'mistakes' && (
+              <div className="space-y-5 ios-animate-in">
+                <div className="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
-                    onClick={() =>
-                      setActiveQuiz({
-                        title: 'Bookmarked Questions',
-                        subtitle: `${bookmarkedQuestions.length} Saved`,
-                        type: 'MIXED',
-                        instruction: 'Practice questions you starred for extra revision.',
-                        questions: bookmarkedQuestions,
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold"
+                    onClick={() => setMistakesSubView('mistakes')}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                      mistakesSubView === 'mistakes'
+                        ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
+                        : 'ios-surface text-[var(--ios-text-secondary)]'
+                    }`}
                   >
-                    <Shuffle className="w-4 h-4" />
-                    Practice Saved ({bookmarkedQuestions.length})
+                    Mistakes ({mistakes.length})
                   </button>
-                )}
-                {bookmarkedQuestions.length === 0 ? (
-                  <div className="ios-surface p-8 text-center">
-                    <p className="text-sm text-[var(--ios-text-secondary)]">
-                      No bookmarked questions yet. Tap Save on any question card during a quiz.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {bookmarkedQuestions.map((bq, idx) => (
-                      <div key={idx} className="ios-surface p-4 sm:p-5 space-y-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-accent)]">
-                          {bq.sourceLabel || 'Chemistry'}
-                        </span>
-                        <p className="text-sm font-semibold">{bq.question}</p>
-                        <p className="text-xs text-[var(--ios-text-secondary)]">
-                          Answer: <span className="font-semibold">{bq.answer}</span>
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+                  <button
+                    type="button"
+                    onClick={() => setMistakesSubView('bookmarks')}
+                    className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                      mistakesSubView === 'bookmarks'
+                        ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
+                        : 'ios-surface text-[var(--ios-text-secondary)]'
+                    }`}
+                  >
+                    <Star className="w-3.5 h-3.5" />
+                    Saved ({bookmarkedQuestions.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMistakesSubView('mastery')}
+                    className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                      mistakesSubView === 'mastery'
+                        ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
+                        : 'ios-surface text-[var(--ios-text-secondary)]'
+                    }`}
+                  >
+                    <BarChart3 className="w-3.5 h-3.5" />
+                    Mastery
+                  </button>
+                </div>
 
-            {mistakesSubView === 'mastery' && (
-              <div className="ios-surface divide-y divide-[var(--ios-hairline)] overflow-hidden">
-                {masteryRows.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-[var(--ios-text-secondary)]">
-                    Complete quiz questions to see chapter and question-type accuracy here.
-                  </div>
-                ) : (
-                  masteryRows.map((row) => (
-                    <div
-                      key={row.key}
-                      className="p-4 sm:p-5 flex items-center justify-between gap-4"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold truncate">{row.chapter}</p>
-                        <p className="text-xs text-[var(--ios-text-secondary)]">
-                          {formatType(row.qType)} • {row.correct}/{row.attempts} correct
+                {mistakesSubView === 'mistakes' && (
+                  <>
+                    <div className="ios-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-lg sm:text-xl font-bold">Mistake Bank</h2>
+                        <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
+                          {mistakes.length} saved questions from missed attempts
                         </p>
                       </div>
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${
-                          row.acc >= 75
-                            ? 'bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]'
-                            : row.acc >= 50
-                            ? 'bg-[#FF9F0A]/15 text-[#FF9F0A]'
-                            : 'bg-[#FF3B30]/15 text-[#D70015] dark:text-[#FF453A]'
-                        }`}
-                      >
-                        {row.acc}%
-                      </span>
+                      {mistakes.length > 0 && (
+                        <div className="flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={startMistakeDrill}
+                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold active:scale-95 transition"
+                          >
+                            <Shuffle className="w-4 h-4" />
+                            Practice All
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setMistakes([])}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-[var(--ios-border)] text-xs sm:text-sm font-medium text-[var(--ios-text-secondary)] hover:text-[#FF3B30] transition"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            Clear
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  ))
+
+                    {mistakes.length === 0 ? (
+                      <div className="ios-surface p-8 text-center">
+                        <p className="text-sm text-[var(--ios-text-secondary)]">
+                          No mistakes recorded yet.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        {mistakes.map((m) => (
+                          <div key={m.id} className="ios-surface p-4 sm:p-5 space-y-2">
+                            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
+                              <span>{m.chapter}</span>
+                              <span>Missed {m.wrongCount}x</span>
+                            </div>
+                            <p className="text-sm font-semibold leading-snug">{m.question.question}</p>
+                            <p className="text-xs text-[#D70015] dark:text-[#FF453A]">
+                              Last answer: {m.userAnswer}
+                            </p>
+                            <p className="text-xs text-[var(--ios-text-secondary)]">
+                              Correct:{' '}
+                              <span className="font-semibold text-[var(--ios-text)]">
+                                {m.question.answer}
+                              </span>
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {mistakesSubView === 'bookmarks' && (
+                  <div className="space-y-4">
+                    {bookmarkedQuestions.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveQuiz({
+                            title: 'Bookmarked Questions',
+                            subtitle: `${bookmarkedQuestions.length} Saved`,
+                            type: 'MIXED',
+                            instruction: 'Practice questions you starred for extra revision.',
+                            questions: bookmarkedQuestions,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold"
+                      >
+                        <Shuffle className="w-4 h-4" />
+                        Practice Saved ({bookmarkedQuestions.length})
+                      </button>
+                    )}
+                    {bookmarkedQuestions.length === 0 ? (
+                      <div className="ios-surface p-8 text-center">
+                        <p className="text-sm text-[var(--ios-text-secondary)]">
+                          No bookmarked questions yet. Tap Save on any question card during a quiz.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        {bookmarkedQuestions.map((bq, idx) => (
+                          <div key={idx} className="ios-surface p-4 sm:p-5 space-y-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-accent)]">
+                              {bq.sourceLabel || 'Chemistry'}
+                            </span>
+                            <p className="text-sm font-semibold">{bq.question}</p>
+                            <p className="text-xs text-[var(--ios-text-secondary)]">
+                              Answer: <span className="font-semibold">{bq.answer}</span>
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {mistakesSubView === 'mastery' && (
+                  <div className="ios-surface divide-y divide-[var(--ios-hairline)] overflow-hidden">
+                    {masteryRows.length === 0 ? (
+                      <div className="p-8 text-center text-sm text-[var(--ios-text-secondary)]">
+                        Complete quiz questions to see chapter and question-type accuracy here.
+                      </div>
+                    ) : (
+                      masteryRows.map((row) => (
+                        <div
+                          key={row.key}
+                          className="p-4 sm:p-5 flex items-center justify-between gap-4"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold truncate">{row.chapter}</p>
+                            <p className="text-xs text-[var(--ios-text-secondary)]">
+                              {formatType(row.qType)} • {row.correct}/{row.attempts} correct
+                            </p>
+                          </div>
+                          <span
+                            className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${
+                              row.acc >= 75
+                                ? 'bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]'
+                                : row.acc >= 50
+                                ? 'bg-[#FF9F0A]/15 text-[#FF9F0A]'
+                                : 'bg-[#FF3B30]/15 text-[#D70015] dark:text-[#FF453A]'
+                            }`}
+                          >
+                            {row.acc}%
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 )}
               </div>
             )}
-          </div>
+          </>
         )}
       </main>
 
-      {/* Floating iOS Segmented Tab Switcher */}
-      <div className="fixed bottom-16 sm:bottom-7 inset-x-0 flex justify-center px-3 z-50 pointer-events-none">
-        <nav
-          aria-label="Primary view switcher"
-          className="pointer-events-auto relative ios-glass rounded-full p-1.5 grid grid-cols-3 w-full max-w-[360px] sm:max-w-[420px]"
-        >
-          <span
-            aria-hidden="true"
-            className={`absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full bg-[var(--ios-accent)] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              tab === 'terms'
-                ? 'translate-x-full'
-                : tab === 'mistakes'
-                ? 'translate-x-[200%]'
-                : 'translate-x-0'
-            }`}
-          />
+      {activeTab === 'home' && (
+        <div className="fixed bottom-18 sm:bottom-20 inset-x-0 flex justify-center px-3 z-40 pointer-events-none">
+          <nav
+            aria-label="Primary view switcher"
+            className="pointer-events-auto relative ios-glass rounded-full p-1.5 grid grid-cols-3 w-full max-w-[360px] sm:max-w-[420px] shadow-sm"
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full bg-[var(--ios-accent)] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                tab === 'terms'
+                  ? 'translate-x-full'
+                  : tab === 'mistakes'
+                  ? 'translate-x-[200%]'
+                  : 'translate-x-0'
+              }`}
+            />
 
+            <button
+              type="button"
+              onClick={() => {
+                setTab('chapters');
+                setSelectedChapter(null);
+              }}
+              className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
+                tab === 'chapters'
+                  ? 'text-[var(--ios-accent-text)]'
+                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span>Chapters</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTab('terms')}
+              className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
+                tab === 'terms'
+                  ? 'text-[var(--ios-accent-text)]'
+                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span>Cards</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTab('mistakes')}
+              className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
+                tab === 'mistakes'
+                  ? 'text-[var(--ios-accent-text)]'
+                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+              }`}
+            >
+              <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span>Review{mistakes.length > 0 ? ` (${mistakes.length})` : ''}</span>
+            </button>
+          </nav>
+        </div>
+      )}
+
+      <nav
+        aria-label="Bottom Navigation"
+        className="fixed bottom-3 inset-x-0 z-50 px-4 pointer-events-none"
+      >
+        <div className="pointer-events-auto max-w-md mx-auto h-13 px-2 rounded-full ios-glass border border-[var(--ios-border)] flex items-center justify-around shadow-md">
           <button
             type="button"
-            onClick={() => {
-              setTab('chapters');
-              setSelectedChapter(null);
-            }}
-            className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
-              tab === 'chapters'
-                ? 'text-[var(--ios-accent-text)]'
+            onClick={() => setActiveTab('home')}
+            className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition ${
+              activeTab === 'home'
+                ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
                 : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
             }`}
           >
-            <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-            <span>Chapters</span>
+            <HomeIcon className="w-4 h-4" />
+            <span>Study</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setTab('terms')}
-            className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
-              tab === 'terms'
-                ? 'text-[var(--ios-accent-text)]'
+            onClick={() => setActiveTab('exam')}
+            className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition ${
+              activeTab === 'exam'
+                ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
                 : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
             }`}
           >
-            <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-            <span>Cards</span>
+            <BookOpen className="w-4 h-4" />
+            <span>Exam (Mar 10–16)</span>
           </button>
-
-          <button
-            type="button"
-            onClick={() => setTab('mistakes')}
-            className={`relative z-10 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 ${
-              tab === 'mistakes'
-                ? 'text-[var(--ios-accent-text)]'
-                : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
-            }`}
-          >
-            <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-            <span>Review{mistakes.length > 0 ? ` (${mistakes.length})` : ''}</span>
-          </button>
-        </nav>
-      </div>
+        </div>
+      </nav>
     </div>
   );
 }
