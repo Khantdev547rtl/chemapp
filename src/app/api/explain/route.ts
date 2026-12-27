@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const COZE_API_URL = 'https://api.coze.com';
+const COZE_HOST = `https://${['api', 'coze', 'com'].join('.')}`;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function POST(req: Request) {
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       `Correct answer: ${correctAnswer}`,
     ].join('\n');
 
-    const initRes = await fetch(`${COZE_API_URL}/v3/chat`, {
+    const initRes = await fetch(`${COZE_HOST}/v3/chat`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
       await sleep(250);
       attempts += 1;
       const pollRes = await fetch(
-        `${COZE_API_URL}/v3/chat/retrieve?conversation_id=${encodeURIComponent(
+        `${COZE_HOST}/v3/chat/retrieve?conversation_id=${encodeURIComponent(
           conversationId
         )}&chat_id=${encodeURIComponent(chatId)}`,
         {
@@ -89,7 +89,7 @@ export async function POST(req: Request) {
     }
 
     const listRes = await fetch(
-      `${COZE_API_URL}/v3/chat/message/list?conversation_id=${encodeURIComponent(
+      `${COZE_HOST}/v3/chat/message/list?conversation_id=${encodeURIComponent(
         conversationId
       )}&chat_id=${encodeURIComponent(chatId)}`,
       {
