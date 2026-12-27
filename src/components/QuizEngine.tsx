@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { BaseQuestion, QuestionType } from '@/types/quiz';
-import ChemText from '@/components/ChemText';
 import { gradeAnswerSmart } from '@/lib/grading';
 import { playFeedbackTone } from '@/lib/sound';
+import ChemText from '@/components/ChemText';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -91,14 +91,18 @@ export default function QuizEngine({
   const progress =
     queue.length > 0 ? ((currentIndex + (isSubmitted ? 1 : 0)) / queue.length) * 100 : 0;
 
+  // Timer: update finished only inside the interval callback
   useEffect(() => {
-    if (secondsLeft === null || finished) return;
-    if (secondsLeft <= 0) {
-      setFinished(true);
-      return;
-    }
+    if (secondsLeft === null || finished || secondsLeft <= 0) return;
     const timer = window.setInterval(() => {
-      setSecondsLeft((s) => (s !== null && s > 0 ? s - 1 : 0));
+      setSecondsLeft((s) => {
+        if (s === null) return null;
+        if (s <= 1) {
+          setFinished(true);
+          return 0;
+        }
+        return s - 1;
+      });
     }, 1000);
     return () => window.clearInterval(timer);
   }, [secondsLeft, finished]);
@@ -111,52 +115,38 @@ export default function QuizEngine({
 
   const isCorrect = baseCorrect || overriddenCorrect;
 
-  const handleCheck = useCallback(
-    (overrideVal?: string) => {
-      if (!currentQ || isSubmitted) return;
-      const val =
-        overrideVal !== undefined
-          ? overrideVal
-          : activeType === 'FILL_IN_THE_BLANKS'
-          ? userAnswer
-          : selectedOption || '';
-      if (!val.trim()) return;
+  const handleCheck = (overrideVal?: string) => {
+    if (!currentQ || isSubmitted) return;
+    const val =
+      overrideVal !== undefined
+        ? overrideVal
+        : activeType === 'FILL_IN_THE_BLANKS'
+        ? userAnswer
+        : selectedOption || '';
+    if (!val.trim()) return;
 
-      if (overrideVal !== undefined) setSelectedOption(overrideVal);
-      const graded = gradeAnswerSmart(activeType, currentQ.answer, val);
-      setNearTypo(graded.nearTypo);
-      setOverriddenCorrect(false);
-      setIsSubmitted(true);
+    if (overrideVal !== undefined) setSelectedOption(overrideVal);
+    const graded = gradeAnswerSmart(activeType, currentQ.answer, val);
+    setNearTypo(graded.nearTypo);
+    setOverriddenCorrect(false);
+    setIsSubmitted(true);
 
-      const chLabel = currentQ.sourceLabel || title;
-      if (graded.isMatch) {
-        setScore((s) => s + 1);
-        playFeedbackTone('correct', muted);
-        onRecordAttempt?.(chLabel, activeType, true);
-      } else {
-        playFeedbackTone('wrong', muted);
-        onRecordMistake?.(currentQ, val, activeType);
-        onRecordAttempt?.(chLabel, activeType, false);
-        setSpacedPool((pool) => [
-          ...pool,
-          { q: { ...currentQ, type: activeType }, dueTurn: turn + 3 },
-        ]);
-      }
-      setHistory((h) => [...h, { q: currentQ, user: val, ok: graded.isMatch }]);
-    },
-    [
-      currentQ,
-      isSubmitted,
-      activeType,
-      userAnswer,
-      selectedOption,
-      title,
-      muted,
-      onRecordAttempt,
-      onRecordMistake,
-      turn,
-    ]
-  );
+    const chLabel = currentQ.sourceLabel || title;
+    if (graded.isMatch) {
+      setScore((s) => s + 1);
+      playFeedbackTone('correct', muted);
+      onRecordAttempt?.(chLabel, activeType, true);
+    } else {
+      playFeedbackTone('wrong', muted);
+      onRecordMistake?.(currentQ, val, activeType);
+      onRecordAttempt?.(chLabel, activeType, false);
+      setSpacedPool((pool) => [
+        ...pool,
+        { q: { ...currentQ, type: activeType }, dueTurn: turn + 3 },
+      ]);
+    }
+    setHistory((h) => [...h, { q: currentQ, user: val, ok: graded.isMatch }]);
+  };
 
   const handleOverrideCorrect = () => {
     if (!isSubmitted || isCorrect || !currentQ) return;
@@ -170,7 +160,7 @@ export default function QuizEngine({
     });
   };
 
-  const handleNext = useCallback(() => {
+  const handleNext = () => {
     const nextTurn = turn + 1;
     setTurn(nextTurn);
 
@@ -197,9 +187,9 @@ export default function QuizEngine({
     } else {
       setFinished(true);
     }
-  }, [turn, spacedPool, currentIndex, queue.length, muted]);
+  };
 
-  const handleSkip = useCallback(() => {
+  const handleSkip = () => {
     if (!currentQ || isSubmitted) return;
     playFeedbackTone('skip', muted);
     setSpacedPool((pool) => [
@@ -208,7 +198,7 @@ export default function QuizEngine({
     ]);
     setHistory((h) => [...h, { q: currentQ, user: '[Skipped]', ok: false, skipped: true }]);
     handleNext();
-  }, [currentQ, isSubmitted, muted, activeType, turn, handleNext]);
+  };
 
   const toggleFlag = () => {
     if (!qKey) return;
@@ -216,6 +206,12 @@ export default function QuizEngine({
       prev.includes(qKey) ? prev.filter((x) => x !== qKey) : [...prev, qKey]
     );
   };
+
+  // Keep latest handlers in a ref so the keydown listener stays lightweight and lint-clean
+  const handlersRef = useRef({ handleCheck, handleSkip, handleNext });
+  useEffect(() => {
+    handlersRef.current = { handleCheck, handleSkip, handleNext };
+  });
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -226,27 +222,27 @@ export default function QuizEngine({
       const key = e.key.toUpperCase();
       if (!isSubmitted) {
         if (activeType === 'TRUE_OR_FALSE') {
-          if (key === '1') handleCheck('TRUE');
-          if (key === '2') handleCheck('FALSE');
+          if (key === '1') handlersRef.current.handleCheck('TRUE');
+          if (key === '2') handlersRef.current.handleCheck('FALSE');
         }
         if (activeType === 'MULTIPLE_CHOICE' && currentQ.options) {
           const keys = Object.keys(currentQ.options);
           if (['A', 'B', 'C', 'D'].includes(key) && keys.includes(key)) {
-            handleCheck(key);
+            handlersRef.current.handleCheck(key);
           }
         }
         if (key === 'S') {
           e.preventDefault();
-          handleSkip();
+          handlersRef.current.handleSkip();
         }
       } else if (key === 'ENTER') {
         e.preventDefault();
-        handleNext();
+        handlersRef.current.handleNext();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [finished, currentQ, isSubmitted, activeType, handleCheck, handleSkip, handleNext]);
+  }, [finished, currentQ, isSubmitted, activeType]);
 
   const handleRestart = () => {
     setQueue(questions);
@@ -329,7 +325,7 @@ export default function QuizEngine({
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-sm font-medium leading-relaxed">
                     <span className="text-[var(--ios-text-tertiary)] mr-2">{item.q.number}.</span>
-                    {item.q.question}
+                    <ChemText text={item.q.question} />
                   </p>
                   {item.ok ? (
                     <CheckCircle2 className="w-4 h-4 text-[#34C759] dark:text-[#30D158] shrink-0 mt-0.5" />
@@ -344,7 +340,10 @@ export default function QuizEngine({
                     </p>
                   )}
                   <p className="text-[var(--ios-text-secondary)]">
-                    Correct: <span className="font-semibold text-[var(--ios-text)]">{item.q.answer}</span>
+                    Correct:{' '}
+                    <span className="font-semibold text-[var(--ios-text)]">
+                      <ChemText text={item.q.answer} />
+                    </span>
                   </p>
                 </div>
               </div>
@@ -507,7 +506,9 @@ export default function QuizEngine({
                   <span className="w-7 h-7 rounded-full border border-[var(--ios-border)] bg-[var(--ios-card)] flex items-center justify-center text-xs font-semibold shrink-0">
                     {key}
                   </span>
-                  <span className="text-sm font-medium leading-snug"><ChemText text={label} /></span>
+                  <span className="text-sm font-medium leading-snug">
+                    <ChemText text={label} />
+                  </span>
                 </button>
               );
             })}
@@ -585,7 +586,9 @@ export default function QuizEngine({
                 {!isCorrect && (
                   <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-1">
                     Answer:{' '}
-                    <span className="font-semibold text-[var(--ios-text)]"><ChemText text={currentQ.answer} /></span>
+                    <span className="font-semibold text-[var(--ios-text)]">
+                      <ChemText text={currentQ.answer} />
+                    </span>
                   </p>
                 )}
               </div>
