@@ -179,10 +179,8 @@ export default function ExamCountdownModule({
           <button
             type="button"
             onClick={handleToggleAlert}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold active:scale-95 transition border ${
-              alertEnabled
-                ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] border-transparent'
-                : 'bg-[var(--ios-card)] text-[var(--ios-text)] border-[var(--ios-border)]'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold ${
+              alertEnabled ? 'liquid-glass-active' : 'liquid-glass-btn'
             }`}
           >
             {alertEnabled ? (
@@ -198,7 +196,7 @@ export default function ExamCountdownModule({
               type="button"
               onClick={onClose}
               aria-label="Close exam countdown popup"
-              className="w-9 h-9 rounded-full bg-[var(--ios-bg)] border border-[var(--ios-hairline)] flex items-center justify-center active:scale-95 transition"
+              className="liquid-glass-btn w-9 h-9 rounded-full flex items-center justify-center"
             >
               <X className="w-4 h-4" />
             </button>
@@ -267,7 +265,7 @@ export default function ExamCountdownModule({
             type="button"
             onClick={() => void fetchMyanmarMotivation(countdown.daysLeft)}
             disabled={loadingAi}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--ios-border)] bg-[var(--ios-card)] text-[11px] font-semibold active:scale-95 transition disabled:opacity-60"
+            className="liquid-glass-btn inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold disabled:opacity-60"
           >
             <RefreshCw className={`w-3 h-3 ${loadingAi ? 'animate-spin' : ''}`} />
             <span>{loadingAi ? 'Loading...' : 'New Note'}</span>

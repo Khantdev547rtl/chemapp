@@ -413,7 +413,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setExamPopupOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[var(--ios-bg)]/80 border border-[var(--ios-border)] text-xs font-semibold active:scale-95 transition"
+              className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold"
             >
               <Calendar className="w-3.5 h-3.5 text-[var(--ios-accent)] shrink-0" />
               <span className="hidden sm:inline">Mar 10–16</span>
@@ -423,7 +423,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setExamModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs font-semibold active:scale-95 transition shadow-xs"
+              className="liquid-glass-active inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold"
             >
               <GraduationCap className="w-3.5 h-3.5 shrink-0" />
               <span>Exam</span>
@@ -433,7 +433,7 @@ export default function Home() {
               type="button"
               onClick={handleToggleMute}
               aria-label="Toggle sound feedback"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[var(--ios-bg)]/70 border border-[var(--ios-hairline)] flex items-center justify-center active:scale-95 transition"
+              className="liquid-glass-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center"
             >
               {muted ? (
                 <VolumeX className="w-4 h-4 text-[var(--ios-text-tertiary)]" />
@@ -446,7 +446,7 @@ export default function Home() {
               type="button"
               onClick={() => setIsDark((prev) => !prev)}
               aria-label="Toggle color mode"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[var(--ios-bg)]/70 border border-[var(--ios-hairline)] flex items-center justify-center active:scale-95 transition"
+              className="liquid-glass-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center"
             >
               {isDark ? (
                 <Sun className="w-4 h-4 text-[#FFD60A]" />
@@ -511,10 +511,9 @@ export default function Home() {
                             key={opt.id}
                             type="button"
                             onClick={() => setFilterType(opt.id)}
-                            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap active:scale-95 transition ${
-                              active
-                                ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-sm'
-                                : 'ios-surface text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+                            data-active={active ? "true" : "false"}
+                            className={`liquid-glass-tab px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap ${
+                              active ? '' : 'liquid-glass-btn text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
                             }`}
                           >
                             {opt.label}
@@ -533,7 +532,7 @@ export default function Home() {
                           key={n}
                           type="button"
                           onClick={() => startRandomDrill(n)}
-                          className="px-3 py-1 rounded-full ios-surface ios-surface-interactive text-xs font-semibold"
+                          className="liquid-glass-btn px-3.5 py-1 rounded-full text-xs font-semibold"
                         >
                           {n}Q
                         </button>
@@ -548,10 +547,9 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => setTermsView('flashcards')}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                          termsView === 'flashcards'
-                            ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
-                            : 'text-[var(--ios-text-secondary)]'
+                        data-active={termsView === 'flashcards' ? 'true' : 'false'}
+                        className={`liquid-glass-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold ${
+                          termsView === 'flashcards' ? '' : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
                         }`}
                       >
                         <CreditCard className="w-3.5 h-3.5" />
@@ -560,10 +558,9 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => setTermsView('list')}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                          termsView === 'list'
-                            ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
-                            : 'text-[var(--ios-text-secondary)]'
+                        data-active={termsView === 'list' ? 'true' : 'false'}
+                        className={`liquid-glass-tab inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold ${
+                          termsView === 'list' ? '' : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
                         }`}
                       >
                         <BookOpen className="w-3.5 h-3.5" />
@@ -781,10 +778,9 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => setMistakesSubView('mistakes')}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                      mistakesSubView === 'mistakes'
-                        ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
-                        : 'ios-surface text-[var(--ios-text-secondary)]'
+                    data-active={mistakesSubView === 'mistakes' ? 'true' : 'false'}
+                    className={`liquid-glass-tab px-3.5 py-1.5 text-xs font-semibold ${
+                      mistakesSubView === 'mistakes' ? '' : 'liquid-glass-btn text-[var(--ios-text-secondary)]'
                     }`}
                   >
                     Mistakes ({mistakes.length})
@@ -975,10 +971,9 @@ export default function Home() {
                 setTab('chapters');
                 setSelectedChapter(null);
               }}
-              className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
-                activeTab === 'home' && tab === 'chapters'
-                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
-                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+              data-active={activeTab === 'home' && tab === 'chapters' ? 'true' : 'false'}
+              className={`liquid-glass-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap ${
+                activeTab === 'home' && tab === 'chapters' ? '' : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
               }`}
             >
               <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -992,9 +987,7 @@ export default function Home() {
                 setTab('terms');
               }}
               className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
-                activeTab === 'home' && tab === 'terms'
-                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
-                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+                activeTab === 'home' && tab === 'terms' ? '' : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -1008,9 +1001,7 @@ export default function Home() {
                 setTab('mistakes');
               }}
               className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
-                activeTab === 'home' && tab === 'mistakes'
-                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
-                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+                activeTab === 'home' && tab === 'mistakes' ? '' : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
               }`}
             >
               <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -1020,10 +1011,9 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setActiveTab('exam')}
-              className={`shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
-                activeTab === 'exam'
-                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
-                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+              data-active={activeTab === 'exam' ? 'true' : 'false'}
+              className={`liquid-glass-tab shrink-0 flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap ${
+                activeTab === 'exam' ? '' : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
               }`}
             >
               <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
