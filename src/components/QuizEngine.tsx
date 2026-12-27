@@ -119,7 +119,7 @@ export default function QuizEngine({
   const isCorrect = baseCorrect || overriddenCorrect;
 
   const fetchShortReason = async (q: BaseQuestion, given: string, qType: QuestionType) => {
-    const cacheKey = `en-3-4lines-v2::${getQuestionKey(q, qType)}::${given.trim().toLowerCase()}`;
+    const cacheKey = `en-3-4lines-v3::${getQuestionKey(q, qType)}::${given.trim().toLowerCase()}`;
     setAiLoading(true);
     setAiExplanation(null);
 

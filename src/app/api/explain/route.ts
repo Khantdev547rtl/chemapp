@@ -42,7 +42,7 @@ export async function POST(req: Request) {
         bot_id: botId,
         user_id: 'ttpt_study_student',
         stream: false,
-        auto_save_history: false,
+        auto_save_history: true,
         additional_messages: [
           {
             role: 'user',
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     });
 
     const initJson = await initRes.json();
-    if (!initRes.ok || initJson.code !== 0) {
+    if (!initRes.ok || initJson.code !== 0 || !initJson.data) {
       return NextResponse.json(
         { error: initJson.msg || 'Coze chat failed to start.' },
         { status: 502 }
@@ -104,7 +104,14 @@ export async function POST(req: Request) {
     }[];
     const answerMsg = messages.find((m) => m.role === 'assistant' && m.type === 'answer');
 
-    const lines = (answerMsg?.content || 'No explanation returned.')
+    if (!answerMsg?.content?.trim()) {
+      return NextResponse.json(
+        { error: 'No explanation returned from Coze.' },
+        { status: 502 }
+      );
+    }
+
+    const lines = answerMsg.content
       .trim()
       .split(/\r?\n/)
       .map((l) => l.trim())
