@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { KeyTerm } from '@/types/quiz';
+import ChemText from '@/components/ChemText';
 import { RotateCw, Shuffle, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 
 interface FlashcardDeckProps {
@@ -54,7 +55,6 @@ export default function FlashcardDeck({ terms }: FlashcardDeckProps) {
 
   return (
     <div className="space-y-4 ios-animate-in">
-      {/* Controls Bar */}
       <div className="flex items-center justify-between gap-2 flex-wrap px-1">
         <div className="text-xs font-medium text-[var(--ios-text-secondary)]">
           Card <span className="font-semibold text-[var(--ios-text)]">{index + 1}</span> of{' '}
@@ -84,7 +84,6 @@ export default function FlashcardDeck({ terms }: FlashcardDeckProps) {
         </div>
       </div>
 
-      {/* 3D Flip Card */}
       <div
         onClick={() => setFlipped((f) => !f)}
         role="button"
@@ -102,7 +101,6 @@ export default function FlashcardDeck({ terms }: FlashcardDeckProps) {
             flipped ? 'rotate-y-180' : ''
           }`}
         >
-          {/* Front */}
           <div className="backface-hidden ios-surface p-6 sm:p-9 flex flex-col justify-between min-h-[240px] sm:min-h-[270px]">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
               <span>{current.chapter || 'Key Term'}</span>
@@ -110,7 +108,7 @@ export default function FlashcardDeck({ terms }: FlashcardDeckProps) {
             </div>
             <div className="my-auto py-4 text-center">
               <h3 className="text-xl sm:text-3xl font-bold tracking-tight">
-                {current.term}
+                <ChemText text={current.term} />
               </h3>
             </div>
             <div className="flex items-center justify-end text-xs text-[var(--ios-accent)] font-medium gap-1">
@@ -119,7 +117,6 @@ export default function FlashcardDeck({ terms }: FlashcardDeckProps) {
             </div>
           </div>
 
-          {/* Back */}
           <div className="backface-hidden rotate-y-180 absolute inset-0 ios-surface p-6 sm:p-9 flex flex-col justify-between border-[var(--ios-accent)]/40">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-accent)]">
               <span>Definition</span>
@@ -127,17 +124,16 @@ export default function FlashcardDeck({ terms }: FlashcardDeckProps) {
             </div>
             <div className="my-auto py-4">
               <p className="text-sm sm:text-lg font-medium leading-relaxed text-[var(--ios-text)]">
-                {current.definition}
+                <ChemText text={current.definition} />
               </p>
             </div>
             <div className="text-xs text-[var(--ios-text-tertiary)]">
-              {current.term}
+              <ChemText text={current.term} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Prev / Next */}
       <div className="flex items-center justify-between gap-3 pt-1">
         <button
           type="button"

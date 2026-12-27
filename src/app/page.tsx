@@ -10,8 +10,20 @@ import {
   KeyTerm,
   MistakeRecord,
 } from '@/types/quiz';
-import QuizEngine from '@/components/QuizEngine';
+import { MasteryMap } from '@/types/study';
+import {
+  cacheChapterShards,
+  loadCachedChaptersFromIDB,
+  loadMastery,
+  recordMasteryAttempt,
+  loadBookmarks,
+  toggleBookmarkId,
+  loadMutedPref,
+  saveMutedPref,
+} from '@/lib/storage';
+import QuizEngine, { getQuestionKey } from '@/components/QuizEngine';
 import FlashcardDeck from '@/components/FlashcardDeck';
+import ExamModeModal from '@/components/ExamModeModal';
 import {
   BookOpen,
   ChevronRight,
@@ -26,6 +38,11 @@ import {
   AlertCircle,
   Trash2,
   CreditCard,
+  Volume2,
+  VolumeX,
+  GraduationCap,
+  BarChart3,
+  Star,
 } from 'lucide-react';
 
 interface ActiveQuiz {
@@ -34,6 +51,8 @@ interface ActiveQuiz {
   type: QuestionType | 'MIXED';
   instruction: string;
   questions: BaseQuestion[];
+  durationMinutes?: number;
+  lockAfterSubmit?: boolean;
 }
 
 type FilterMode = 'ALL' | QuestionType;
@@ -61,10 +80,17 @@ export default function Home() {
   const [data, setData] = useState<QuizData | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null);
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null);
+  const [examModalOpen, setExamModalOpen] = useState(false);
   const [tab, setTab] = useState<MainTab>('chapters');
   const [termsView, setTermsView] = useState<'list' | 'flashcards'>('flashcards');
+  const [mistakesSubView, setMistakesSubView] = useState<'mistakes' | 'bookmarks' | 'mastery'>(
+    'mistakes'
+  );
   const [filterType, setFilterType] = useState<FilterMode>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [muted, setMuted] = useState<boolean>(() => loadMutedPref());
+  const [bookmarks, setBookmarks] = useState<string[]>(() => loadBookmarks());
+  const [mastery, setMastery] = useState<MasteryMap>(() => loadMastery());
   const [mistakes, setMistakes] = useState<MistakeRecord[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
@@ -89,25 +115,54 @@ export default function Home() {
     try {
       localStorage.setItem(MISTAKES_STORAGE_KEY, JSON.stringify(mistakes));
     } catch {
-      // ignore storage quota errors
+      // ignore storage errors
     }
   }, [mistakes]);
 
+  // IndexedDB cache first for fast cold load + offline support, then refresh from network
   useEffect(() => {
     let active = true;
+    loadCachedChaptersFromIDB().then((cached) => {
+      if (active && cached.length > 0) {
+        setData((prev) => prev ?? { title: 'Chemistry', total_pages: 0, chapters: cached });
+      }
+    });
+
     fetch('/data/questions.json')
       .then((res) => res.json())
       .then((json: QuizData) => {
-        if (active) setData(json);
+        if (!active) return;
+        setData(json);
+        cacheChapterShards(json.chapters);
+      })
+      .catch(() => {
+        // stay on IndexedDB cached chapters if offline
       });
+
     return () => {
       active = false;
     };
   }, []);
 
+  const handleToggleMute = () => {
+    setMuted((m) => {
+      const next = !m;
+      saveMutedPref(next);
+      return next;
+    });
+  };
+
+  const handleToggleBookmark = useCallback((id: string) => {
+    setBookmarks(toggleBookmarkId(id));
+  }, []);
+
+  const handleRecordAttempt = useCallback((chapter: string, qType: QuestionType, ok: boolean) => {
+    setMastery(recordMasteryAttempt(chapter, qType, ok));
+  }, []);
+
   const handleRecordMistake = useCallback(
     (q: BaseQuestion, userAnswer: string, qType: QuestionType) => {
-      const id = `${q.sourceLabel || 'chem'}-${qType}-${q.number}-${q.question.slice(0, 32)}`;
+      const id = getQuestionKey(q, qType);
       setMistakes((prev) => {
         const existing = prev.find((m) => m.id === id);
         if (existing) {
@@ -195,10 +250,43 @@ export default function Home() {
     [filteredTermGroups]
   );
 
+  const bookmarkedQuestions = useMemo(() => {
+    if (!data || bookmarks.length === 0) return [];
+    const map = new Map<string, BaseQuestion>();
+    data.chapters.forEach((ch) => {
+      (ch.question_sets || []).forEach((qs) =>
+        qs.questions.forEach((q) => {
+          const item: BaseQuestion = { ...q, type: qs.type, sourceLabel: ch.chapter };
+          map.set(getQuestionKey(item, qs.type), item);
+        })
+      );
+      (ch.sections || []).forEach((sec) =>
+        sec.question_sets.forEach((qs) =>
+          qs.questions.forEach((q) => {
+            const item: BaseQuestion = { ...q, type: qs.type, sourceLabel: ch.chapter };
+            map.set(getQuestionKey(item, qs.type), item);
+          })
+        )
+      );
+    });
+    return bookmarks.map((id) => map.get(id)).filter((x): x is BaseQuestion => Boolean(x));
+  }, [data, bookmarks]);
+
+  const masteryRows = useMemo(() => {
+    return Object.entries(mastery)
+      .map(([key, entry]) => {
+        const [chapter, qType] = key.split('::');
+        const acc = entry.attempts > 0 ? Math.round((entry.correct / entry.attempts) * 100) : 0;
+        return { key, chapter, qType, ...entry, acc };
+      })
+      .sort((a, b) => a.acc - b.acc);
+  }, [mastery]);
+
   const startRandomDrill = (count: number, sourceChapters?: Chapter[]) => {
     if (!data) return;
     const pool: BaseQuestion[] = [];
-    const targetChapters = sourceChapters && sourceChapters.length > 0 ? sourceChapters : data.chapters;
+    const targetChapters =
+      sourceChapters && sourceChapters.length > 0 ? sourceChapters : data.chapters;
 
     targetChapters.forEach((ch) => {
       const sets = getAllSetsForChapter(ch);
@@ -226,7 +314,7 @@ export default function Home() {
       }`,
       type: filterType === 'ALL' ? 'MIXED' : filterType,
       instruction:
-        'Randomized practice questions. Answers are checked automatically and missed items are saved.',
+        'Randomized practice questions. Missed or skipped items return in spaced retry.',
       questions: picked,
     });
   };
@@ -242,7 +330,7 @@ export default function Home() {
       title: 'Mistake Review Drill',
       subtitle: `${qs.length} Saved Mistakes`,
       type: 'MIXED',
-      instruction: 'Re-practice questions you previously answered incorrectly.',
+      instruction: 'Re-practice questions you previously missed.',
       questions: qs,
     });
   };
@@ -270,33 +358,39 @@ export default function Home() {
           questions={activeQuiz.questions}
           onBack={() => setActiveQuiz(null)}
           onRecordMistake={handleRecordMistake}
+          onRecordAttempt={handleRecordAttempt}
+          bookmarkedIds={bookmarks}
+          onToggleBookmark={handleToggleBookmark}
+          muted={muted}
+          durationMinutes={activeQuiz.durationMinutes}
+          lockAfterSubmit={activeQuiz.lockAfterSubmit}
         />
       </div>
     );
   }
 
-  const totalQuestionSets = data.chapters.reduce(
-    (sum, ch) =>
-      sum +
-      (ch.question_sets?.length || 0) +
-      (ch.sections?.reduce((sAcc, s) => sAcc + s.question_sets.length, 0) || 0),
-    0
-  );
-
-  const totalQuestions = data.chapters.reduce(
-    (sum, ch) =>
-      sum +
-      (ch.question_sets?.reduce((qAcc, qs) => qAcc + qs.questions.length, 0) || 0) +
-      (ch.sections?.reduce(
-        (sAcc, s) =>
-          sAcc + s.question_sets.reduce((qAcc, qs) => qAcc + qs.questions.length, 0),
-        0
-      ) || 0),
-    0
-  );
-
   return (
     <div className="min-h-screen w-full flex flex-col">
+      {examModalOpen && (
+        <ExamModeModal
+          chapters={data.chapters}
+          onClose={() => setExamModalOpen(false)}
+          onStartExam={({ title, questions, durationMinutes, lockAfterSubmit }) => {
+            setExamModalOpen(false);
+            setActiveQuiz({
+              title,
+              subtitle: `${questions.length} Questions • Timed`,
+              type: 'MIXED',
+              instruction:
+                'Exam simulation active. Use Flag to mark questions for review and watch the timer.',
+              questions,
+              durationMinutes,
+              lockAfterSubmit,
+            });
+          }}
+        />
+      )}
+
       {/* Sticky iOS Top Navigation Bar */}
       <header className="sticky top-0 z-40 w-full ios-glass border-x-0 border-t-0">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -309,14 +403,28 @@ export default function Home() {
             </h1>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <div className="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--ios-card)] border border-[var(--ios-hairline)] text-xs font-medium text-[var(--ios-text-secondary)]">
-              <span>{data.chapters.length} Chapters</span>
-              <span className="opacity-40">•</span>
-              <span>{totalQuestionSets} Sets</span>
-              <span className="opacity-40">•</span>
-              <span>{totalQuestions} Questions</span>
-            </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setExamModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs font-semibold active:scale-95 transition"
+            >
+              <GraduationCap className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Exam Mode</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleMute}
+              aria-label="Toggle sound feedback"
+              className="ios-surface ios-surface-interactive w-10 h-10 rounded-full flex items-center justify-center"
+            >
+              {muted ? (
+                <VolumeX className="w-4 h-4 text-[var(--ios-text-tertiary)]" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-[var(--ios-accent)]" />
+              )}
+            </button>
 
             <button
               type="button"
@@ -336,7 +444,6 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-36 ios-animate-in">
-        {/* Search & Filter Bar */}
         {!selectedChapter && tab !== 'mistakes' && (
           <div className="space-y-3.5 mb-6 sm:mb-8">
             <div className="relative flex items-center">
@@ -386,7 +493,6 @@ export default function Home() {
                   })}
                 </div>
 
-                {/* Quick Random Mix Buttons */}
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ios-text-tertiary)]">
                     <Shuffle className="w-3.5 h-3.5 text-[var(--ios-accent)]" />
@@ -444,58 +550,45 @@ export default function Home() {
 
         {/* CHAPTER LIST */}
         {tab === 'chapters' && !selectedChapter && (
-          <>
-            {filteredChapters.length === 0 ? (
-              <div className="ios-surface p-8 text-center">
-                <p className="text-sm font-medium text-[var(--ios-text-secondary)]">
-                  No matching chapters or question sets found.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-                {filteredChapters.map((ch, idx) => {
-                  const visibleSets = getAllSetsForChapter(ch);
-                  const questionCount = visibleSets.reduce(
-                    (acc, qs) => acc + qs.questions.length,
-                    0
-                  );
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+            {filteredChapters.map((ch, idx) => {
+              const visibleSets = getAllSetsForChapter(ch);
+              const questionCount = visibleSets.reduce((acc, qs) => acc + qs.questions.length, 0);
 
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setSelectedChapter(ch)}
-                      className="w-full ios-surface ios-surface-interactive p-5 sm:p-6 text-left flex items-center justify-between gap-4 group"
-                    >
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
-                            {ch.chapter}
-                          </span>
-                          {ch.pages && (
-                            <span className="text-[11px] text-[var(--ios-text-tertiary)]">
-                              p.{ch.pages}
-                            </span>
-                          )}
-                        </div>
-                        <h2 className="text-base sm:text-lg font-semibold leading-snug pt-0.5">
-                          {ch.title}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)]">
-                          {visibleSets.length} {visibleSets.length === 1 ? 'set' : 'sets'} •{' '}
-                          {questionCount} questions
-                        </p>
-                      </div>
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setSelectedChapter(ch)}
+                  className="w-full ios-surface ios-surface-interactive p-5 sm:p-6 text-left flex items-center justify-between gap-4 group"
+                >
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
+                        {ch.chapter}
+                      </span>
+                      {ch.pages && (
+                        <span className="text-[11px] text-[var(--ios-text-tertiary)]">
+                          p.{ch.pages}
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="text-base sm:text-lg font-semibold leading-snug pt-0.5">
+                      {ch.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)]">
+                      {visibleSets.length} {visibleSets.length === 1 ? 'set' : 'sets'} •{' '}
+                      {questionCount} questions
+                    </p>
+                  </div>
 
-                      <div className="w-9 h-9 rounded-full bg-[var(--ios-bg)] border border-[var(--ios-hairline)] flex items-center justify-center shrink-0 group-hover:border-[var(--ios-accent)] transition">
-                        <ChevronRight className="w-4 h-4 text-[var(--ios-text-tertiary)] group-hover:text-[var(--ios-accent)] group-hover:translate-x-0.5 transition" />
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </>
+                  <div className="w-9 h-9 rounded-full bg-[var(--ios-bg)] border border-[var(--ios-hairline)] flex items-center justify-center shrink-0 group-hover:border-[var(--ios-accent)] transition">
+                    <ChevronRight className="w-4 h-4 text-[var(--ios-text-tertiary)] group-hover:text-[var(--ios-accent)] group-hover:translate-x-0.5 transition" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         )}
 
         {/* CHAPTER DETAIL */}
@@ -547,7 +640,10 @@ export default function Home() {
                         subtitle: formatType(qs.type),
                         type: qs.type,
                         instruction: qs.instruction,
-                        questions: qs.questions,
+                        questions: qs.questions.map((q) => ({
+                          ...q,
+                          sourceLabel: selectedChapter.chapter,
+                        })),
                       })
                     }
                     className="w-full ios-surface ios-surface-interactive p-4 sm:p-5 text-left flex items-center justify-between gap-3"
@@ -589,7 +685,10 @@ export default function Home() {
                               subtitle: formatType(qs.type),
                               type: qs.type,
                               instruction: qs.instruction,
-                              questions: qs.questions,
+                              questions: qs.questions.map((q) => ({
+                                ...q,
+                                sourceLabel: selectedChapter.chapter,
+                              })),
                             })
                           }
                           className="w-full ios-surface ios-surface-interactive p-4 sm:p-5 text-left flex items-center justify-between gap-3"
@@ -615,108 +714,219 @@ export default function Home() {
           </div>
         )}
 
-        {/* KEY TERMS / FLASHCARDS TAB */}
+        {/* FLASHCARDS / TERMS */}
         {tab === 'terms' && termsView === 'flashcards' && (
           <FlashcardDeck terms={allFlattenedTerms} />
         )}
 
         {tab === 'terms' && termsView === 'list' && (
           <div className="space-y-7 ios-animate-in">
-            {filteredTermGroups.length === 0 ? (
-              <div className="ios-surface p-8 text-center">
-                <p className="text-sm font-medium text-[var(--ios-text-secondary)]">
-                  No matching key terms found.
-                </p>
+            {filteredTermGroups.map(({ chapter: ch, terms }, idx) => (
+              <div key={idx} className="space-y-3">
+                <div className="flex items-center justify-between px-1">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
+                    {ch.chapter} — {ch.title}
+                  </h2>
+                  <span className="text-[11px] font-medium text-[var(--ios-text-tertiary)]">
+                    {terms.length}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {terms.map((kt, kIdx) => (
+                    <div key={kIdx} className="ios-surface p-4 sm:p-5">
+                      <p className="text-sm sm:text-base font-semibold text-[var(--ios-text)]">
+                        {kt.term}
+                      </p>
+                      <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-1.5 leading-relaxed">
+                        {kt.definition}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ) : (
-              filteredTermGroups.map(({ chapter: ch, terms }, idx) => (
-                <div key={idx} className="space-y-3">
-                  <div className="flex items-center justify-between px-1">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
-                      {ch.chapter} — {ch.title}
-                    </h2>
-                    <span className="text-[11px] font-medium text-[var(--ios-text-tertiary)]">
-                      {terms.length}
-                    </span>
+            ))}
+          </div>
+        )}
+
+        {/* MISTAKES / BOOKMARKS / MASTERY */}
+        {tab === 'mistakes' && (
+          <div className="space-y-5 ios-animate-in">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setMistakesSubView('mistakes')}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                  mistakesSubView === 'mistakes'
+                    ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
+                    : 'ios-surface text-[var(--ios-text-secondary)]'
+                }`}
+              >
+                Mistakes ({mistakes.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setMistakesSubView('bookmarks')}
+                className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                  mistakesSubView === 'bookmarks'
+                    ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
+                    : 'ios-surface text-[var(--ios-text-secondary)]'
+                }`}
+              >
+                <Star className="w-3.5 h-3.5" />
+                Saved ({bookmarkedQuestions.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setMistakesSubView('mastery')}
+                className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                  mistakesSubView === 'mastery'
+                    ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)]'
+                    : 'ios-surface text-[var(--ios-text-secondary)]'
+                }`}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                Mastery
+              </button>
+            </div>
+
+            {mistakesSubView === 'mistakes' && (
+              <>
+                <div className="ios-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold">Mistake Bank</h2>
+                    <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
+                      {mistakes.length} saved questions from missed attempts
+                    </p>
                   </div>
+                  {mistakes.length > 0 && (
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={startMistakeDrill}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold active:scale-95 transition"
+                      >
+                        <Shuffle className="w-4 h-4" />
+                        Practice All
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMistakes([])}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-[var(--ios-border)] text-xs sm:text-sm font-medium text-[var(--ios-text-secondary)] hover:text-[#FF3B30] transition"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        Clear
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {mistakes.length === 0 ? (
+                  <div className="ios-surface p-8 text-center">
+                    <p className="text-sm text-[var(--ios-text-secondary)]">
+                      No mistakes recorded yet.
+                    </p>
+                  </div>
+                ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {terms.map((kt, kIdx) => (
-                      <div key={kIdx} className="ios-surface p-4 sm:p-5">
-                        <p className="text-sm sm:text-base font-semibold text-[var(--ios-text)]">
-                          {kt.term}
+                    {mistakes.map((m) => (
+                      <div key={m.id} className="ios-surface p-4 sm:p-5 space-y-2">
+                        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
+                          <span>{m.chapter}</span>
+                          <span>Missed {m.wrongCount}x</span>
+                        </div>
+                        <p className="text-sm font-semibold leading-snug">{m.question.question}</p>
+                        <p className="text-xs text-[#D70015] dark:text-[#FF453A]">
+                          Last answer: {m.userAnswer}
                         </p>
-                        <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-1.5 leading-relaxed">
-                          {kt.definition}
+                        <p className="text-xs text-[var(--ios-text-secondary)]">
+                          Correct:{' '}
+                          <span className="font-semibold text-[var(--ios-text)]">
+                            {m.question.answer}
+                          </span>
                         </p>
                       </div>
                     ))}
                   </div>
-                </div>
-              ))
+                )}
+              </>
             )}
-          </div>
-        )}
 
-        {/* MISTAKES BANK TAB */}
-        {tab === 'mistakes' && (
-          <div className="space-y-5 ios-animate-in">
-            <div className="ios-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold">Mistake Bank</h2>
-                <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
-                  {mistakes.length} {mistakes.length === 1 ? 'question' : 'questions'} saved from
-                  incorrect attempts
-                </p>
-              </div>
-
-              {mistakes.length > 0 && (
-                <div className="flex items-center gap-2.5">
+            {mistakesSubView === 'bookmarks' && (
+              <div className="space-y-4">
+                {bookmarkedQuestions.length > 0 && (
                   <button
                     type="button"
-                    onClick={startMistakeDrill}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold active:scale-95 transition"
+                    onClick={() =>
+                      setActiveQuiz({
+                        title: 'Bookmarked Questions',
+                        subtitle: `${bookmarkedQuestions.length} Saved`,
+                        type: 'MIXED',
+                        instruction: 'Practice questions you starred for extra revision.',
+                        questions: bookmarkedQuestions,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] text-xs sm:text-sm font-semibold"
                   >
                     <Shuffle className="w-4 h-4" />
-                    Practice All
+                    Practice Saved ({bookmarkedQuestions.length})
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setMistakes([])}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-[var(--ios-border)] text-xs sm:text-sm font-medium text-[var(--ios-text-secondary)] hover:text-[#FF3B30] transition"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    Clear
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {mistakes.length === 0 ? (
-              <div className="ios-surface p-8 text-center">
-                <p className="text-sm font-medium text-[var(--ios-text-secondary)]">
-                  No mistakes recorded yet. Any question you miss during a quiz will appear here.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {mistakes.map((m) => (
-                  <div key={m.id} className="ios-surface p-4 sm:p-5 space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
-                      <span>{m.chapter}</span>
-                      <span>Missed {m.wrongCount}x</span>
-                    </div>
-                    <p className="text-sm font-semibold leading-snug">{m.question.question}</p>
-                    <p className="text-xs text-[#D70015] dark:text-[#FF453A]">
-                      Last answer: {m.userAnswer}
-                    </p>
-                    <p className="text-xs text-[var(--ios-text-secondary)]">
-                      Correct:{' '}
-                      <span className="font-semibold text-[var(--ios-text)]">
-                        {m.question.answer}
-                      </span>
+                )}
+                {bookmarkedQuestions.length === 0 ? (
+                  <div className="ios-surface p-8 text-center">
+                    <p className="text-sm text-[var(--ios-text-secondary)]">
+                      No bookmarked questions yet. Tap Save on any question card during a quiz.
                     </p>
                   </div>
-                ))}
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {bookmarkedQuestions.map((bq, idx) => (
+                      <div key={idx} className="ios-surface p-4 sm:p-5 space-y-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-accent)]">
+                          {bq.sourceLabel || 'Chemistry'}
+                        </span>
+                        <p className="text-sm font-semibold">{bq.question}</p>
+                        <p className="text-xs text-[var(--ios-text-secondary)]">
+                          Answer: <span className="font-semibold">{bq.answer}</span>
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {mistakesSubView === 'mastery' && (
+              <div className="ios-surface divide-y divide-[var(--ios-hairline)] overflow-hidden">
+                {masteryRows.length === 0 ? (
+                  <div className="p-8 text-center text-sm text-[var(--ios-text-secondary)]">
+                    Complete quiz questions to see chapter and question-type accuracy here.
+                  </div>
+                ) : (
+                  masteryRows.map((row) => (
+                    <div
+                      key={row.key}
+                      className="p-4 sm:p-5 flex items-center justify-between gap-4"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold truncate">{row.chapter}</p>
+                        <p className="text-xs text-[var(--ios-text-secondary)]">
+                          {formatType(row.qType)} • {row.correct}/{row.attempts} correct
+                        </p>
+                      </div>
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${
+                          row.acc >= 75
+                            ? 'bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]'
+                            : row.acc >= 50
+                            ? 'bg-[#FF9F0A]/15 text-[#FF9F0A]'
+                            : 'bg-[#FF3B30]/15 text-[#D70015] dark:text-[#FF453A]'
+                        }`}
+                      >
+                        {row.acc}%
+                      </span>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>
@@ -779,7 +989,7 @@ export default function Home() {
             }`}
           >
             <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-            <span>Mistakes{mistakes.length > 0 ? ` (${mistakes.length})` : ''}</span>
+            <span>Review{mistakes.length > 0 ? ` (${mistakes.length})` : ''}</span>
           </button>
         </nav>
       </div>

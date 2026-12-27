@@ -1,8 +1,22 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { BaseQuestion, QuestionType } from '@/types/quiz';
-import { ArrowLeft, CheckCircle2, XCircle, ChevronRight, RotateCcw } from 'lucide-react';
+import ChemText from '@/components/ChemText';
+import { gradeAnswerSmart } from '@/lib/grading';
+import { playFeedbackTone } from '@/lib/sound';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  XCircle,
+  ChevronRight,
+  RotateCcw,
+  Star,
+  Flag,
+  SkipForward,
+  Clock,
+  Check,
+} from 'lucide-react';
 
 interface QuizEngineProps {
   title: string;
@@ -12,6 +26,12 @@ interface QuizEngineProps {
   questions: BaseQuestion[];
   onBack: () => void;
   onRecordMistake?: (q: BaseQuestion, userAnswer: string, qType: QuestionType) => void;
+  onRecordAttempt?: (chapter: string, qType: QuestionType, ok: boolean) => void;
+  bookmarkedIds?: string[];
+  onToggleBookmark?: (id: string) => void;
+  muted?: boolean;
+  durationMinutes?: number;
+  lockAfterSubmit?: boolean;
 }
 
 function resolveQuestionType(fallbackType: QuestionType | 'MIXED', q: BaseQuestion): QuestionType {
@@ -23,17 +43,8 @@ function resolveQuestionType(fallbackType: QuestionType | 'MIXED', q: BaseQuesti
   return 'FILL_IN_THE_BLANKS';
 }
 
-function checkAnswerMatch(qType: QuestionType, answer: string, givenRaw: string): boolean {
-  const expected = (answer || '').trim().toLowerCase();
-  const given = (givenRaw || '').trim().toLowerCase();
-  if (!given) return false;
-
-  if (qType === 'FILL_IN_THE_BLANKS') {
-    const parts = expected.split('/').map((s) => s.replace(/[()]/g, '').trim());
-    return parts.some((p) => p.length > 0 && (given === p || (p.length > 2 && given.includes(p))));
-  }
-
-  return expected === given || expected.includes(given);
+export function getQuestionKey(q: BaseQuestion, qType: QuestionType): string {
+  return `${q.sourceLabel || 'chem'}::${qType}::${q.number}::${q.question.slice(0, 36)}`;
 }
 
 export default function QuizEngine({
@@ -44,66 +55,219 @@ export default function QuizEngine({
   questions,
   onBack,
   onRecordMistake,
+  onRecordAttempt,
+  bookmarkedIds = [],
+  onToggleBookmark,
+  muted = false,
+  durationMinutes,
+  lockAfterSubmit = false,
 }: QuizEngineProps) {
+  const [queue, setQueue] = useState<BaseQuestion[]>(questions);
+  const [spacedPool, setSpacedPool] = useState<{ q: BaseQuestion; dueTurn: number }[]>([]);
+  const [turn, setTurn] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswer, setUserAnswer] = useState('');
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [overriddenCorrect, setOverriddenCorrect] = useState(false);
+  const [nearTypo, setNearTypo] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const [history, setHistory] = useState<{ q: BaseQuestion; user: string; ok: boolean }[]>([]);
+  const [flaggedIds, setFlaggedIds] = useState<string[]>([]);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(
+    durationMinutes && durationMinutes > 0 ? durationMinutes * 60 : null
+  );
+  const [history, setHistory] = useState<
+    { q: BaseQuestion; user: string; ok: boolean; skipped?: boolean }[]
+  >([]);
 
-  const currentQ = questions[currentIndex];
+  const currentQ = queue[currentIndex];
   const activeType: QuestionType = currentQ ? resolveQuestionType(type, currentQ) : 'MULTIPLE_CHOICE';
-  const progress =
-    questions.length > 0 ? ((currentIndex + (isSubmitted ? 1 : 0)) / questions.length) * 100 : 0;
+  const qKey = currentQ ? getQuestionKey(currentQ, activeType) : '';
+  const isBookmarked = qKey ? bookmarkedIds.includes(qKey) : false;
+  const isFlagged = qKey ? flaggedIds.includes(qKey) : false;
+  const isLocked = isSubmitted && lockAfterSubmit;
 
-  const isCorrect = useMemo(() => {
+  const progress =
+    queue.length > 0 ? ((currentIndex + (isSubmitted ? 1 : 0)) / queue.length) * 100 : 0;
+
+  useEffect(() => {
+    if (secondsLeft === null || finished) return;
+    if (secondsLeft <= 0) {
+      setFinished(true);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setSecondsLeft((s) => (s !== null && s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [secondsLeft, finished]);
+
+  const baseCorrect = useMemo(() => {
     if (!isSubmitted || !currentQ) return false;
     const given = activeType === 'FILL_IN_THE_BLANKS' ? userAnswer : selectedOption || '';
-    return checkAnswerMatch(activeType, currentQ.answer, given);
+    return gradeAnswerSmart(activeType, currentQ.answer, given).isMatch;
   }, [isSubmitted, currentQ, activeType, userAnswer, selectedOption]);
 
-  const handleCheck = (overrideVal?: string) => {
-    const val =
-      overrideVal !== undefined
-        ? overrideVal
-        : activeType === 'FILL_IN_THE_BLANKS'
-        ? userAnswer
-        : selectedOption || '';
-    if (!val.trim() || !currentQ) return;
+  const isCorrect = baseCorrect || overriddenCorrect;
 
-    if (overrideVal !== undefined) setSelectedOption(overrideVal);
-    setIsSubmitted(true);
+  const handleCheck = useCallback(
+    (overrideVal?: string) => {
+      if (!currentQ || isSubmitted) return;
+      const val =
+        overrideVal !== undefined
+          ? overrideVal
+          : activeType === 'FILL_IN_THE_BLANKS'
+          ? userAnswer
+          : selectedOption || '';
+      if (!val.trim()) return;
 
-    const ok = checkAnswerMatch(activeType, currentQ.answer, val);
-    if (ok) {
-      setScore((s) => s + 1);
-    } else if (onRecordMistake) {
-      onRecordMistake(currentQ, val, activeType);
-    }
-    setHistory((h) => [...h, { q: currentQ, user: val, ok }]);
+      if (overrideVal !== undefined) setSelectedOption(overrideVal);
+      const graded = gradeAnswerSmart(activeType, currentQ.answer, val);
+      setNearTypo(graded.nearTypo);
+      setOverriddenCorrect(false);
+      setIsSubmitted(true);
+
+      const chLabel = currentQ.sourceLabel || title;
+      if (graded.isMatch) {
+        setScore((s) => s + 1);
+        playFeedbackTone('correct', muted);
+        onRecordAttempt?.(chLabel, activeType, true);
+      } else {
+        playFeedbackTone('wrong', muted);
+        onRecordMistake?.(currentQ, val, activeType);
+        onRecordAttempt?.(chLabel, activeType, false);
+        setSpacedPool((pool) => [
+          ...pool,
+          { q: { ...currentQ, type: activeType }, dueTurn: turn + 3 },
+        ]);
+      }
+      setHistory((h) => [...h, { q: currentQ, user: val, ok: graded.isMatch }]);
+    },
+    [
+      currentQ,
+      isSubmitted,
+      activeType,
+      userAnswer,
+      selectedOption,
+      title,
+      muted,
+      onRecordAttempt,
+      onRecordMistake,
+      turn,
+    ]
+  );
+
+  const handleOverrideCorrect = () => {
+    if (!isSubmitted || isCorrect || !currentQ) return;
+    setOverriddenCorrect(true);
+    setScore((s) => s + 1);
+    playFeedbackTone('correct', muted);
+    setHistory((h) => {
+      const next = [...h];
+      if (next.length > 0) next[next.length - 1] = { ...next[next.length - 1], ok: true };
+      return next;
+    });
   };
 
-  const handleNext = () => {
-    if (currentIndex + 1 < questions.length) {
+  const handleNext = useCallback(() => {
+    const nextTurn = turn + 1;
+    setTurn(nextTurn);
+
+    const dueItems = spacedPool.filter((item) => item.dueTurn <= nextTurn).map((item) => item.q);
+    const remainingPool = spacedPool.filter((item) => item.dueTurn > nextTurn);
+
+    if (dueItems.length > 0) {
+      setSpacedPool(remainingPool);
+      setQueue((prev) => {
+        const before = prev.slice(0, currentIndex + 1);
+        const after = prev.slice(currentIndex + 1);
+        return [...before, ...dueItems, ...after];
+      });
+    }
+
+    if (currentIndex + 1 < queue.length + dueItems.length) {
       setCurrentIndex((i) => i + 1);
       setUserAnswer('');
       setSelectedOption(null);
       setIsSubmitted(false);
+      setOverriddenCorrect(false);
+      setNearTypo(false);
+      playFeedbackTone('click', muted);
     } else {
       setFinished(true);
     }
+  }, [turn, spacedPool, currentIndex, queue.length, muted]);
+
+  const handleSkip = useCallback(() => {
+    if (!currentQ || isSubmitted) return;
+    playFeedbackTone('skip', muted);
+    setSpacedPool((pool) => [
+      ...pool,
+      { q: { ...currentQ, type: activeType }, dueTurn: turn + 2 },
+    ]);
+    setHistory((h) => [...h, { q: currentQ, user: '[Skipped]', ok: false, skipped: true }]);
+    handleNext();
+  }, [currentQ, isSubmitted, muted, activeType, turn, handleNext]);
+
+  const toggleFlag = () => {
+    if (!qKey) return;
+    setFlaggedIds((prev) =>
+      prev.includes(qKey) ? prev.filter((x) => x !== qKey) : [...prev, qKey]
+    );
   };
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (finished || !currentQ) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      const key = e.key.toUpperCase();
+      if (!isSubmitted) {
+        if (activeType === 'TRUE_OR_FALSE') {
+          if (key === '1') handleCheck('TRUE');
+          if (key === '2') handleCheck('FALSE');
+        }
+        if (activeType === 'MULTIPLE_CHOICE' && currentQ.options) {
+          const keys = Object.keys(currentQ.options);
+          if (['A', 'B', 'C', 'D'].includes(key) && keys.includes(key)) {
+            handleCheck(key);
+          }
+        }
+        if (key === 'S') {
+          e.preventDefault();
+          handleSkip();
+        }
+      } else if (key === 'ENTER') {
+        e.preventDefault();
+        handleNext();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [finished, currentQ, isSubmitted, activeType, handleCheck, handleSkip, handleNext]);
+
   const handleRestart = () => {
+    setQueue(questions);
+    setSpacedPool([]);
+    setTurn(0);
     setCurrentIndex(0);
     setUserAnswer('');
     setSelectedOption(null);
     setIsSubmitted(false);
+    setOverriddenCorrect(false);
+    setNearTypo(false);
     setScore(0);
     setFinished(false);
     setHistory([]);
+    if (durationMinutes && durationMinutes > 0) setSecondsLeft(durationMinutes * 60);
+  };
+
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
   if (!currentQ) {
@@ -124,7 +288,7 @@ export default function QuizEngine({
   }
 
   if (finished) {
-    const percentage = Math.round((score / questions.length) * 100);
+    const percentage = Math.round((score / Math.max(1, queue.length)) * 100);
     return (
       <div className="w-full max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-6 pb-28 ios-animate-in">
         <div className="ios-surface p-6 sm:p-10 text-center">
@@ -133,7 +297,7 @@ export default function QuizEngine({
           </p>
           <h2 className="text-4xl sm:text-5xl font-bold tracking-tight mb-2">{percentage}%</h2>
           <p className="text-sm text-[var(--ios-text-secondary)] mb-8">
-            You answered {score} out of {questions.length} correctly.
+            You answered {score} out of {queue.length} correctly.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
@@ -193,7 +357,7 @@ export default function QuizEngine({
 
   return (
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-5 pb-32 ios-animate-in">
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex items-center justify-between gap-2 mb-5">
         <button
           type="button"
           onClick={onBack}
@@ -201,15 +365,23 @@ export default function QuizEngine({
         >
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
-        <div className="text-right">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
-            {title}
-          </p>
-          <p className="text-xs font-medium text-[var(--ios-text-secondary)]">{subtitle}</p>
+
+        <div className="flex items-center gap-2">
+          {secondsLeft !== null && (
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full ios-surface text-xs font-semibold text-[var(--ios-accent)]">
+              <Clock className="w-3.5 h-3.5" />
+              {formatTimer(secondsLeft)}
+            </span>
+          )}
+          <div className="text-right">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
+              {title}
+            </p>
+            <p className="text-xs font-medium text-[var(--ios-text-secondary)]">{subtitle}</p>
+          </div>
         </div>
       </div>
 
-      {/* Progress Bar */}
       <div className="w-full h-1.5 bg-[var(--ios-hairline)] rounded-full overflow-hidden mb-6">
         <div
           className="h-full bg-[var(--ios-accent)] rounded-full transition-all duration-300 ease-out"
@@ -218,28 +390,60 @@ export default function QuizEngine({
       </div>
 
       <div className="ios-surface p-5 sm:p-8 lg:p-10">
-        <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ios-text-tertiary)] mb-4">
+        <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--ios-text-tertiary)] mb-4 flex-wrap">
           <span>
-            Question {currentIndex + 1} of {questions.length}
+            Question {currentIndex + 1} of {queue.length}
             {currentQ.sourceLabel ? ` • ${currentQ.sourceLabel}` : ''}
           </span>
-          <span className="px-2.5 py-1 rounded-full bg-[var(--ios-bg)] border border-[var(--ios-hairline)] text-[var(--ios-text-secondary)]">
-            Score: {score}
-          </span>
+
+          <div className="flex items-center gap-2">
+            {onToggleBookmark && (
+              <button
+                type="button"
+                onClick={() => onToggleBookmark(qKey)}
+                aria-label="Bookmark question"
+                className={`px-2.5 py-1 rounded-full border text-xs font-semibold inline-flex items-center gap-1 transition ${
+                  isBookmarked
+                    ? 'border-[#FF9F0A] bg-[#FF9F0A]/15 text-[#FF9F0A]'
+                    : 'border-[var(--ios-hairline)] bg-[var(--ios-bg)] text-[var(--ios-text-secondary)]'
+                }`}
+              >
+                <Star className="w-3.5 h-3.5" />
+                {isBookmarked ? 'Saved' : 'Save'}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={toggleFlag}
+              className={`px-2.5 py-1 rounded-full border text-xs font-semibold inline-flex items-center gap-1 transition ${
+                isFlagged
+                  ? 'border-[var(--ios-accent)] bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]'
+                  : 'border-[var(--ios-hairline)] bg-[var(--ios-bg)] text-[var(--ios-text-secondary)]'
+              }`}
+            >
+              <Flag className="w-3.5 h-3.5" />
+              {isFlagged ? 'Flagged' : 'Flag'}
+            </button>
+
+            <span className="px-2.5 py-1 rounded-full bg-[var(--ios-bg)] border border-[var(--ios-hairline)] text-[var(--ios-text-secondary)]">
+              Score: {score}
+            </span>
+          </div>
         </div>
 
         <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mb-5 border-l-2 border-[var(--ios-accent)] pl-3">
-          {instruction}
+          <ChemText text={instruction} />
         </p>
 
         <h2 className="text-lg sm:text-2xl font-semibold leading-snug tracking-tight mb-7">
           <span className="text-[var(--ios-text-tertiary)] mr-2">{currentQ.number}.</span>
-          {currentQ.question}
+          <ChemText text={currentQ.question} />
         </h2>
 
         {activeType === 'TRUE_OR_FALSE' && (
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            {['TRUE', 'FALSE'].map((opt) => {
+            {['TRUE', 'FALSE'].map((opt, i) => {
               const active = selectedOption === opt;
               let btnStyle =
                 'border-[var(--ios-border)] bg-[var(--ios-bg)]/60 hover:bg-[var(--ios-card-hover)]';
@@ -261,11 +465,12 @@ export default function QuizEngine({
                 <button
                   key={opt}
                   type="button"
-                  disabled={isSubmitted}
+                  disabled={isSubmitted || isLocked}
                   onClick={() => handleCheck(opt)}
-                  className={`py-4 px-4 ios-squircle border font-semibold text-sm tracking-wide active:scale-[0.98] transition ${btnStyle}`}
+                  className={`py-4 px-4 ios-squircle border font-semibold text-sm tracking-wide active:scale-[0.98] transition flex items-center justify-center gap-2 ${btnStyle}`}
                 >
-                  {opt}
+                  <span className="text-[11px] opacity-60">[{i + 1}]</span>
+                  <span>{opt}</span>
                 </button>
               );
             })}
@@ -295,14 +500,14 @@ export default function QuizEngine({
                 <button
                   key={key}
                   type="button"
-                  disabled={isSubmitted}
+                  disabled={isSubmitted || isLocked}
                   onClick={() => handleCheck(key)}
                   className={`w-full text-left p-4 ios-squircle border flex items-center gap-3.5 active:scale-[0.985] transition ${btnStyle}`}
                 >
                   <span className="w-7 h-7 rounded-full border border-[var(--ios-border)] bg-[var(--ios-card)] flex items-center justify-center text-xs font-semibold shrink-0">
                     {key}
                   </span>
-                  <span className="text-sm font-medium leading-snug">{label}</span>
+                  <span className="text-sm font-medium leading-snug"><ChemText text={label} /></span>
                 </button>
               );
             })}
@@ -322,7 +527,7 @@ export default function QuizEngine({
               type="text"
               value={userAnswer}
               onChange={(e) => setUserAnswer(e.target.value)}
-              disabled={isSubmitted}
+              disabled={isSubmitted || isLocked}
               placeholder="Type your answer..."
               className="w-full px-4 py-3.5 ios-squircle bg-[var(--ios-bg)] border border-[var(--ios-border)] text-[var(--ios-text)] placeholder-[var(--ios-text-tertiary)] focus:outline-none focus:border-[var(--ios-accent)] transition text-sm sm:text-base"
               autoFocus
@@ -336,6 +541,20 @@ export default function QuizEngine({
               </button>
             )}
           </form>
+        )}
+
+        {!isSubmitted && (
+          <div className="mt-5 flex items-center justify-between text-xs text-[var(--ios-text-tertiary)]">
+            <span>Shortcuts: 1/2 True-False • A-D MCQ • S Skip • Enter Next</span>
+            <button
+              type="button"
+              onClick={handleSkip}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[var(--ios-hairline)] text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)] transition"
+            >
+              <SkipForward className="w-3.5 h-3.5" />
+              Skip
+            </button>
+          </div>
         )}
 
         {isSubmitted && (
@@ -355,23 +574,43 @@ export default function QuizEngine({
                       : 'text-[#D70015] dark:text-[#FF453A]'
                   }`}
                 >
-                  {isCorrect ? 'Correct' : 'Incorrect'}
+                  {isCorrect
+                    ? nearTypo
+                      ? 'Correct (Minor spelling/typo accepted)'
+                      : overriddenCorrect
+                      ? 'Correct (Marked by you)'
+                      : 'Correct'
+                    : 'Incorrect'}
                 </p>
                 {!isCorrect && (
                   <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-1">
                     Answer:{' '}
-                    <span className="font-semibold text-[var(--ios-text)]">{currentQ.answer}</span>
+                    <span className="font-semibold text-[var(--ios-text)]"><ChemText text={currentQ.answer} /></span>
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={handleNext}
-                className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] font-semibold text-xs sm:text-sm active:scale-95 transition shrink-0"
-              >
-                {currentIndex + 1 === questions.length ? 'Finish' : 'Next'}
-                <ChevronRight className="w-4 h-4" />
-              </button>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {!isCorrect && !isLocked && (
+                  <button
+                    type="button"
+                    onClick={handleOverrideCorrect}
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full border border-[var(--ios-border)] bg-[var(--ios-card)] text-xs font-semibold active:scale-95 transition"
+                  >
+                    <Check className="w-3.5 h-3.5 text-[#34C759]" />
+                    Mark Correct
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--ios-accent)] text-[var(--ios-accent-text)] font-semibold text-xs sm:text-sm active:scale-95 transition"
+                >
+                  {currentIndex + 1 === queue.length ? 'Finish' : 'Next'}
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         )}
