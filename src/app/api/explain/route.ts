@@ -9,7 +9,7 @@ export async function POST(req: Request) {
 
   if (!token || !botId) {
     return NextResponse.json(
-      { error: 'COZE_API_TOKEN သို့မဟုတ် COZE_BOT_ID မထည့်ရသေးပါ။' },
+      { error: 'Missing COZE_API_TOKEN or COZE_BOT_ID.' },
       { status: 500 }
     );
   }
@@ -23,11 +23,13 @@ export async function POST(req: Request) {
     };
 
     const prompt = [
-      `Subject: Grade 12 Chemistry${chapter ? ` (${chapter})` : ''}`,
-      `Question: ${question}`,
-      `Student's wrong answer: ${userAnswer}`,
+      'Language: ENGLISH ONLY. Never use any other language.',
+      'Format: Strictly 3 to 4 short lines. No intro, no outro, no bullet points.',
+      'Explain why the user answer is wrong and why the correct answer is right in Grade 12 Chemistry.',
+      `Topic: ${chapter || 'Grade 12 Chemistry'}`,
+      `Statement/Q: ${question}`,
+      `User answer: ${userAnswer}`,
       `Correct answer: ${correctAnswer}`,
-      `ကျောင်းသားရဲ့ အဖြေ ဘာကြောင့် မှားလဲ၊ အဖြေမှန်က ဘာကြောင့် မှန်လဲဆိုတာကို မြန်မာလို တိုတိုနဲ့ ရှင်းရှင်းလင်းလင်း (2-4 ကြောင်း) ရှင်းပြပေးပါ။`,
     ].join('\n');
 
     const initRes = await fetch(`${baseUrl}/v3/chat`, {
@@ -38,9 +40,9 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({
         bot_id: botId,
-        user_id: 'chem_quiz_student',
+        user_id: 'ttpt_study_student',
         stream: false,
-        auto_save_history: true,
+        auto_save_history: false,
         additional_messages: [
           {
             role: 'user',
@@ -54,7 +56,7 @@ export async function POST(req: Request) {
     const initJson = await initRes.json();
     if (!initRes.ok || initJson.code !== 0) {
       return NextResponse.json(
-        { error: initJson.msg || 'Coze chat စတင်၍ မရပါ။' },
+        { error: initJson.msg || 'Coze chat failed to start.' },
         { status: 502 }
       );
     }
@@ -64,8 +66,9 @@ export async function POST(req: Request) {
 
     let status: string = initJson.data.status;
     let attempts = 0;
-    while ((status === 'created' || status === 'in_progress') && attempts < 15) {
-      await sleep(1000);
+    // Fast 250ms polling for quicker turnaround
+    while ((status === 'created' || status === 'in_progress') && attempts < 40) {
+      await sleep(250);
       attempts += 1;
       const pollRes = await fetch(
         `${baseUrl}/v3/chat/retrieve?conversation_id=${encodeURIComponent(
@@ -81,7 +84,7 @@ export async function POST(req: Request) {
 
     if (status !== 'completed') {
       return NextResponse.json(
-        { error: `Coze AI အဖြေ မပြီးဆုံးသေးပါ (status: ${status})။` },
+        { error: `AI timed out (status: ${status}).` },
         { status: 504 }
       );
     }
@@ -102,8 +105,15 @@ export async function POST(req: Request) {
     }[];
     const answerMsg = messages.find((m) => m.role === 'assistant' && m.type === 'answer');
 
+    const lines = (answerMsg?.content || 'No explanation returned.')
+      .trim()
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .slice(0, 4);
+
     return NextResponse.json({
-      explanation: answerMsg?.content || 'Coze AI ဆီမှ ရှင်းလင်းချက် မရရှိပါ။',
+      explanation: lines.join('\n'),
     });
   } catch (err) {
     return NextResponse.json(

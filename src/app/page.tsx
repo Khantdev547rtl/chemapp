@@ -395,12 +395,13 @@ export default function Home() {
       <header className="sticky top-0 z-40 w-full ios-glass border-x-0 border-t-0">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--ios-accent)] block leading-none mb-1">
-              Grade 12 Objective Bank
-            </span>
             <h1 className="text-lg sm:text-xl font-bold tracking-tight truncate leading-tight">
               TTPT-Study
             </h1>
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--ios-accent)] block leading-none mb-1">
+              Grade 12 Objectives Application
+            </span>
+           
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
