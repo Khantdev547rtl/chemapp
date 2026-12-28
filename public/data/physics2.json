@@ -1,0 +1,1443 @@
+{
+  "title": "Myanmar Grade 12 Physics Definitions & Formulas",
+  "source": "G12 Phy Definition (1).pdf",
+  "summary": {
+    "total_chapters": 13
+  },
+  "by_chapter": [
+    {
+      "chapter": 1,
+      "title": "Rotational Motion",
+      "definitions": [
+        {
+          "id": "C1_DEF_01",
+          "term": "Rigid body",
+          "definition": "A rigid body is a body that does not deform or change shape."
+        },
+        {
+          "id": "C1_DEF_02",
+          "term": "Rotational motion under constant angular acceleration",
+          "definition": "If the angular velocity of the rotating object changes at a constant rate, then we can say that the angular acceleration is constant and the motion is called rotational motion under constant angular acceleration."
+        },
+        {
+          "id": "C1_DEF_03",
+          "term": "Tangential velocity",
+          "definition": "Since the direction of linear velocity is tangent to the path, the linear velocity is also called tangential velocity."
+        },
+        {
+          "id": "C1_DEF_04",
+          "term": "Tangential acceleration",
+          "definition": "If the magnitude of the angular velocity of a rotating object changes, the magnitude of linear velocity will also change and the object will have a tangential acceleration.",
+          "formula": "a_T = r * alpha",
+          "symbols": {
+            "a_T": "tangential acceleration",
+            "r": "radius of the circle",
+            "alpha": "angular acceleration"
+          }
+        },
+        {
+          "id": "C1_DEF_05",
+          "term": "Centripetal acceleration",
+          "definition": "For uniform circular motion, the centripetal acceleration vector points towards the centre of the circular path while the linear velocity vector is tangential to the path. This acceleration is called centripetal acceleration.",
+          "formula": "a_c = v^2 / r = r * omega^2",
+          "symbols": {
+            "a_c": "centripetal acceleration",
+            "v": "tangential velocity",
+            "r": "radius of the circle",
+            "omega": "angular velocity"
+          }
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "title": "Forces in Circular Motion",
+      "definitions": [
+        {
+          "id": "C2_DEF_01",
+          "term": "Centripetal force",
+          "definition": "Centripetal force is the force acting on an object in circular motion which is directed towards the axis of rotation (or) centre of curvature.",
+          "formula": "F_c = m * a_c = m * v^2 / r = m * r * omega^2",
+          "symbols": {
+            "F_c": "centripetal force",
+            "m": "mass of the object",
+            "a_c": "centripetal acceleration",
+            "r": "radius of the circle",
+            "v": "linear velocity",
+            "omega": "angular velocity"
+          }
+        },
+        {
+          "id": "C2_DEF_02",
+          "term": "Centrifugal force",
+          "definition": "Centrifugal force in a circular motion is not a real force; it acts radially away from the centre of the circle. It results from the effect of inertia."
+        },
+        {
+          "id": "C2_DEF_03",
+          "term": "Centrifuge",
+          "definition": "A centrifuge is a piece of equipment that puts an object in rotation around a fixed axis (spins it in a circle)."
+        },
+        {
+          "id": "C2_DEF_04",
+          "term": "Sedimentation principle",
+          "definition": "In a laboratory centrifuge that uses sample test tubes, the radial acceleration causes denser particles to settle to the bottom of the tube, while low density substances rise to the top. This effect is known as the sedimentation principle."
+        },
+        {
+          "id": "C2_DEF_05",
+          "term": "Angle of banking",
+          "definition": "The angle that the inclined track makes with the horizontal is called the angle of banking.",
+          "formula": "tan(theta) = v^2 / (r * g)",
+          "symbols": {
+            "theta": "banking angle of a road",
+            "v": "limiting speed",
+            "r": "radius of the circular path",
+            "g": "acceleration due to gravity"
+          }
+        },
+        {
+          "id": "C2_DEF_06",
+          "term": "Centrifugal pump",
+          "definition": "A centrifugal pump is a hydraulic machine which converts mechanical energy into hydraulic energy (i.e., pressure energy) by the use of centrifugal force acting on the fluid."
+        },
+        {
+          "id": "C2_DEF_07",
+          "term": "Centrifugal governor",
+          "definition": "The centrifugal governor is a device used to measure and regulate the speed of a machine, such as an engine."
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "title": "Fluid Dynamics",
+      "definitions": [
+        {
+          "id": "C3_DEF_01",
+          "term": "Streamline",
+          "definition": "In the flow of fluids, the path or flow of the fluid particles is called a streamline."
+        },
+        {
+          "id": "C3_DEF_02",
+          "term": "Laminar flow",
+          "definition": "If fluid particles are moving steadily in smooth paths in layers, with each layer moving smoothly past the adjacent layers with no mixing, such a flow is called laminar flow."
+        },
+        {
+          "id": "C3_DEF_03",
+          "term": "Turbulent flow",
+          "definition": "If the flow or path of the fluid particles are irregular, their direction is always changing or whirling; this fluid movement is called turbulent flow."
+        },
+        {
+          "id": "C3_DEF_04",
+          "term": "Bernoulli's Theorem",
+          "definition": "The sum of pressure energy, kinetic energy, and potential energy per unit volume of an incompressible, non-viscous fluid in a streamlined laminar flow remains constant."
+        },
+        {
+          "id": "C3_DEF_05",
+          "term": "Dynamic viscosity",
+          "definition": "One way to measure a fluid's resistance to flow when an external force is applied. This is known as dynamic viscosity."
+        },
+        {
+          "id": "C3_DEF_06",
+          "term": "Kinematic viscosity",
+          "definition": "The other way is to measure the resistive flow of a fluid under the weight of gravity. It is known as kinematic viscosity."
+        },
+        {
+          "id": "C3_DEF_07",
+          "term": "Newton's Law of Viscosity",
+          "definition": "Newton's law of viscosity states that the shear stress between the two adjacent layers of fluid is directly proportional to the negative value of the velocity gradient between the same two adjacent fluid layers.",
+          "formula": "tau = -eta * (dv/dy), where tau = F / A",
+          "symbols": {
+            "tau": "shear stress (shearing force per unit area)",
+            "eta": "viscosity (coefficient of viscosity)",
+            "F": "shearing force acting between two adjacent layers of a fluid",
+            "A": "area of fluid layer",
+            "dv/dy": "velocity gradient"
+          }
+        },
+        {
+          "id": "C3_DEF_08",
+          "term": "Viscosity",
+          "definition": "Viscosity is defined as the ratio of shearing stress to the velocity gradient.",
+          "formula": "eta = (F / A) / (dv / dy)",
+          "symbols": {
+            "eta": "viscosity (coefficient of viscosity)",
+            "F": "shearing force acting between two adjacent layers of a fluid",
+            "A": "area of fluid layer",
+            "dv/dy": "velocity gradient"
+          }
+        },
+        {
+          "id": "C3_DEF_09",
+          "term": "Capillary action (Capillarity)",
+          "definition": "Capillary action is defined as the spontaneous flow of a liquid into a narrow tube or porous material.",
+          "formula": "h = (2 * gamma * cos(theta)) / (rho * g * r)",
+          "symbols": {
+            "h": "height which the liquid can be lifted",
+            "gamma": "surface tension",
+            "theta": "contact angle",
+            "r": "radius of the tube",
+            "rho": "density of the liquid",
+            "g": "acceleration due to gravity"
+          }
+        },
+        {
+          "id": "C3_DEF_10",
+          "term": "Surface tension",
+          "definition": "Surface tension is defined as the force per unit length that acts across any line on a surface tending to pull the surface apart.",
+          "formula": "gamma = F / l",
+          "symbols": {
+            "gamma": "surface tension",
+            "F": "force",
+            "l": "length"
+          }
+        },
+        {
+          "id": "C3_DEF_11",
+          "term": "Stokes' law (Determination of kinematic viscosity)",
+          "definition": "Stokes' law expresses the drag force resisting the fall of small spherical objects through a fluid medium under the influence of gravity. It states that the drag force F acting upward in resistance to the fall of a spherical object in a viscous liquid is F = 6 * pi * eta * r * v.",
+          "formula": "F = 6 * pi * eta * r * v",
+          "symbols": {
+            "F": "drag force",
+            "eta": "coefficient of viscosity of the liquid",
+            "r": "radius of the sphere",
+            "v": "constant velocity of fall (terminal velocity)"
+          }
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "title": "Sources of Energy and Environmental Impacts",
+      "definitions": [
+        {
+          "id": "C4_DEF_01",
+          "term": "Energy demand",
+          "definition": "Energy demand is the consumption of energy by human activities."
+        },
+        {
+          "id": "C4_DEF_02",
+          "term": "Energy crisis",
+          "definition": "Energy crisis is the concern that the world's demands on the limited natural resources that are used to power industrial society are diminishing as the demand rises."
+        },
+        {
+          "id": "C4_DEF_03",
+          "term": "Non-renewable energy",
+          "definition": "A non-renewable energy is a natural substance that is not replenished with the speed at which it is consumed."
+        },
+        {
+          "id": "C4_DEF_04",
+          "term": "Renewable energy sources",
+          "definition": "Renewable energy sources (also called non-conventional energy sources) are continuously replenished by natural processes."
+        },
+        {
+          "id": "C4_DEF_05",
+          "term": "Solar energy",
+          "definition": "Solar energy is the radiant light and heat from the sun that has been harnessed by humans since ancient times using a range of ever-evolving technologies."
+        },
+        {
+          "id": "C4_DEF_06",
+          "term": "Photovoltaic effect",
+          "definition": "Conversion of light energy into electrical energy is based on a phenomenon called photovoltaic effect."
+        },
+        {
+          "id": "C4_DEF_07",
+          "term": "Wind energy",
+          "definition": "Wind energy is the energy generated or produced by harnessing the power of the wind."
+        },
+        {
+          "id": "C4_DEF_08",
+          "term": "Hydroelectric energy",
+          "definition": "The flowing water and water stored in huge dams is also a very important source of energy which is known as hydroelectric energy."
+        },
+        {
+          "id": "C4_DEF_09",
+          "term": "Geothermal energy",
+          "definition": "Geothermal energy is a type of renewable energy taken from the earth's core (the internal heat of the earth) and it is one of the oldest types of natural sources of heat."
+        },
+        {
+          "id": "C4_DEF_10",
+          "term": "Fossil fuels",
+          "definition": "Fossil fuels, such as coal, oil, and natural gases, are important non-renewable sources of energy."
+        },
+        {
+          "id": "C4_DEF_11",
+          "term": "Acid rain",
+          "definition": "Acid rain is caused by a chemical reaction that begins when compounds like sulfur dioxide and nitrogen oxides are released into the air. These substances can rise very high into the atmosphere, where they mix and react with water, oxygen, and other chemicals to form more acidic pollutants, known as acid rain."
+        },
+        {
+          "id": "C4_DEF_12",
+          "term": "Solar cell",
+          "definition": "A solar cell (also known as photovoltaic cell) is defined as an electrical device that converts light energy into electrical energy through the photovoltaic effect."
+        },
+        {
+          "id": "C4_DEF_13",
+          "term": "Coalification",
+          "definition": "Coal is formed in a way similar to the other fossil fuels, though it goes through a different process called coalification."
+        },
+        {
+          "id": "C4_DEF_14",
+          "term": "Methane",
+          "definition": "Methane is a common gas found in swamps and is also the by-product of animals' digestive system."
+        },
+        {
+          "id": "C4_DEF_15",
+          "term": "Nuclear energy",
+          "definition": "Nuclear energy is non-renewable energy as the uranium fuels used are consumed in the nuclear fission reaction and hence are non-replenishable."
+        },
+        {
+          "id": "C4_DEF_16",
+          "term": "Irradiance",
+          "definition": "The total amount of radiation energy passing through per unit area and per unit time is called irradiance."
+        },
+        {
+          "id": "C4_DEF_17",
+          "term": "Solar panels",
+          "definition": "Individual solar cells can be combined to form modules commonly known as solar panels."
+        },
+        {
+          "id": "C4_DEF_18",
+          "term": "Biomass",
+          "definition": "Biomass is renewable organic material that comes from plants and animals."
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "title": "Heat Transfer and Thermodynamics",
+      "definitions": [
+        {
+          "id": "C5_DEF_01",
+          "term": "Heat",
+          "definition": "Heat is the form of energy that can be transferred from one system to another as a result of temperature difference."
+        },
+        {
+          "id": "C5_DEF_02",
+          "term": "Heat conduction",
+          "definition": "Heat conduction is one mode of energy transfer. The individual parts of a medium do not move as a whole in heat conduction. Heat energy is transferred by successive distribution among the adjacent parts in heat conduction.",
+          "formula": "H_cond = kappa * A * (T_2 - T_1) / l",
+          "symbols": {
+            "H_cond": "rate of heat conduction",
+            "kappa": "thermal conductivity",
+            "A": "cross-sectional area",
+            "T_2 - T_1": "temperature difference",
+            "l": "length (or) thickness of material"
+          }
+        },
+        {
+          "id": "C5_DEF_03",
+          "term": "Thermal conductivity",
+          "definition": "Thermal conductivity of the material is a measure of the ability of a material to conduct heat."
+        },
+        {
+          "id": "C5_DEF_04",
+          "term": "Heat convection",
+          "definition": "Heat convection is the flow of heat through a fluid from places of higher temperature to places of lower temperature by movement of the fluid itself.",
+          "formula": "H_conv = q * A * (T_2 - T_1)",
+          "symbols": {
+            "H_conv": "rate of heat convection",
+            "q": "heat convection constant",
+            "A": "surface area",
+            "T_2 - T_1": "temperature difference"
+          }
+        },
+        {
+          "id": "C5_DEF_05",
+          "term": "Heat radiation",
+          "definition": "Heat radiation is a transfer of heat that does not require a material medium. Heat is transferred by thermal radiation which are electromagnetic waves that pass through a medium or even vacuum.",
+          "formula": "H_rad = e * sigma * A * T^4",
+          "symbols": {
+            "H_rad": "rate of heat radiation",
+            "e": "emissivity",
+            "sigma": "Stefan's constant",
+            "A": "surface area",
+            "T": "absolute temperature"
+          }
+        },
+        {
+          "id": "C5_DEF_06",
+          "term": "Blackbody",
+          "definition": "The object which can absorb all the electromagnetic radiations falling upon it is called a blackbody."
+        },
+        {
+          "id": "C5_DEF_07",
+          "term": "Blackbody radiation",
+          "definition": "The radiation emitted by a blackbody is called blackbody radiation."
+        },
+        {
+          "id": "C5_DEF_08",
+          "term": "Total emissive power",
+          "definition": "The total emissive power is defined as the total radiant energy of different wavelengths emitted from unit area of a surface of a body in one second."
+        },
+        {
+          "id": "C5_DEF_09",
+          "term": "Stefan-Boltzmann's Law",
+          "definition": "The total emissive power of a blackbody is directly proportional to the fourth power of absolute temperature.",
+          "formula": "epsilon_0 = sigma * T^4",
+          "symbols": {
+            "epsilon_0": "total emissive power of blackbody",
+            "sigma": "Stefan's constant",
+            "T": "absolute temperature"
+          }
+        },
+        {
+          "id": "C5_DEF_10",
+          "term": "Emissivity",
+          "definition": "Emissivity is defined as the ratio of the total emissive power of an object to that of the blackbody, at the same temperature and wavelength.",
+          "formula": "e = epsilon / epsilon_0",
+          "symbols": {
+            "e": "emissivity",
+            "epsilon": "total emissive power of object",
+            "epsilon_0": "total emissive power of blackbody"
+          }
+        },
+        {
+          "id": "C5_DEF_11",
+          "term": "Thermodynamics",
+          "definition": "Thermodynamics is the study of systems involving energy in the form of heat and work."
+        },
+        {
+          "id": "C5_DEF_12",
+          "term": "The Zeroth Law of Thermodynamics",
+          "definition": "When two objects are separately in thermodynamic equilibrium with a third object, they all are in thermodynamic equilibrium with each other."
+        },
+        {
+          "id": "C5_DEF_13",
+          "term": "First Law of Thermodynamics",
+          "definition": "The change in internal energy Delta U of a system is equal to the net heat flow Q into the system minus the total work W done by the system.",
+          "formula": "Delta U = Q - W"
+        },
+        {
+          "id": "C5_DEF_14",
+          "term": "Internal energy",
+          "definition": "The internal energy U of a system is defined as the sum of the energies of all constituent particles.",
+          "formula": "U = (3/2) * N * k_B * T = (3/2) * N * (R * T / N_A) = (3/2) * n * R * T",
+          "symbols": {
+            "U": "internal energy",
+            "N": "number of particles of an ideal gas",
+            "n": "number of moles",
+            "k_B": "Boltzmann constant",
+            "R": "universal (ideal) gas constant",
+            "N_A": "Avogadro's number",
+            "T": "absolute temperature"
+          }
+        },
+        {
+          "id": "C5_DEF_15",
+          "term": "Thermodynamic process",
+          "definition": "A thermodynamic process may be defined as a change from one equilibrium state of a system to another."
+        },
+        {
+          "id": "C5_DEF_16",
+          "term": "Heat engine",
+          "definition": "A heat engine is a system that converts heat to mechanical energy, which can be used to do mechanical work."
+        },
+        {
+          "id": "C5_DEF_17",
+          "term": "Thermal efficiency",
+          "definition": "Thermal efficiency for a heat engine is the ratio of work output to heat input.",
+          "formula": "eta = W / Q_H"
+        },
+        {
+          "id": "C5_DEF_18",
+          "term": "Carnot's Theorem",
+          "definition": "Carnot's theorem states that no engine operating between two heat reservoirs can be more efficient than a Carnot engine operating between the same heat reservoirs.",
+          "formula": "eta_c = 1 - (T_C / T_H)",
+          "symbols": {
+            "eta_c": "maximum efficiency",
+            "T_C": "absolute temperature of cold reservoir",
+            "T_H": "absolute temperature of hot reservoir"
+          }
+        }
+      ]
+    },
+    {
+      "chapter": 6,
+      "title": "Effects and Characteristics of Sound",
+      "definitions": [
+        {
+          "id": "C6_DEF_01",
+          "term": "Sound",
+          "definition": "Sound is a sequence of pressure waves which propagates through compressible media such as air or water."
+        },
+        {
+          "id": "C6_DEF_02",
+          "term": "Speed of sound wave",
+          "definition": "Speed of sound wave can be affected by the density, temperature, and elasticity of the medium through which the sound waves travel."
+        },
+        {
+          "id": "C6_DEF_03",
+          "term": "Intensity level of sound",
+          "definition": "The level of intensity of a sound is measured relative to a reference intensity value taken as 10^-12 W m^-2, which corresponds to the minimum intensity of sound that can be heard (threshold of hearing or minimum audible intensity)."
+        },
+        {
+          "id": "C6_DEF_04",
+          "term": "Decibel (dB)",
+          "definition": "The decibel (dB) is the unit used for measuring sound intensity (intensity level of sound)."
+        },
+        {
+          "id": "C6_DEF_05",
+          "term": "Echo",
+          "definition": "Echoes are produced when a sound wave is reflected from a large and hard surface. An echo is repetition of sound due to the reflection of sound."
+        },
+        {
+          "id": "C6_DEF_06",
+          "term": "Audibility",
+          "definition": "Audible means able to be heard. Audibility means the ability to be heard or capability of detecting sounds in a certain range of frequencies."
+        },
+        {
+          "id": "C6_DEF_07",
+          "term": "Range of audibility",
+          "definition": "The range of frequencies a person can hear is known as the range of audibility."
+        },
+        {
+          "id": "C6_DEF_08",
+          "term": "Limit of audibility",
+          "definition": "For humans with normal hearing, the lower limit is 20 Hz and the upper limit is about 20000 Hz. These limits are known as the limit of audibility."
+        },
+        {
+          "id": "C6_DEF_09",
+          "term": "Infrasound",
+          "definition": "Low frequency sounds which are under the lower limit of audibility (20 Hz) are called infrasound and cannot be heard by humans."
+        },
+        {
+          "id": "C6_DEF_10",
+          "term": "Ultrasound",
+          "definition": "High frequency sounds which are above the upper limit of audibility (20000 Hz) are called ultrasound and cannot be heard by the human ear."
+        },
+        {
+          "id": "C6_DEF_11",
+          "term": "Sonar",
+          "definition": "Sonar (sound navigation and ranging) is a type of technology that works based on echoes."
+        },
+        {
+          "id": "C6_DEF_12",
+          "term": "Doppler effect",
+          "definition": "The Doppler effect or Doppler shift is the change in frequency of a wave related to an observer due to the relative motion between the source and the observer."
+        },
+        {
+          "id": "C6_DEF_13",
+          "term": "Doppler equation",
+          "definition": "Apparent frequency for relative motion between source and observer (i. observer stationary and source moving; ii. source stationary and observer moving; iii. both moving relative to each other).",
+          "formula": "f_o = f_s * ((v ± v_o) / (v ∓ v_s))",
+          "symbols": {
+            "f_o": "frequency heard by the observer",
+            "f_s": "frequency produced by the source",
+            "v": "speed of sound in the medium",
+            "v_o": "speed of the observer (+ when moving towards source, - when moving away)",
+            "v_s": "speed of the source (- when moving towards observer, + when moving away)"
+          }
+        },
+        {
+          "id": "C6_DEF_14",
+          "term": "Red shift",
+          "definition": "The wavelength of light from a star observed from the earth shifts due to the Doppler effect towards the red end of the spectrum (lower frequency, longer wavelength) when the earth and the star are moving away from each other. This phenomenon is called red shift."
+        },
+        {
+          "id": "C6_DEF_15",
+          "term": "Radar",
+          "definition": "Radar (radio detection and ranging) is a form of echolocation that uses electromagnetic waves instead of sound, though the concept is similar."
+        },
+        {
+          "id": "C6_DEF_16",
+          "term": "Pitch",
+          "definition": "The pitch of the note (how high it is) is determined by its frequency. The greater the frequency, the higher is the pitch."
+        },
+        {
+          "id": "C6_DEF_17",
+          "term": "Quality or Timbre",
+          "definition": "Timbre is the quality of the sound which allows us to distinguish between different sources producing sound at the same pitch and loudness."
+        },
+        {
+          "id": "C6_DEF_18",
+          "term": "Intensity and loudness of sound related to amplitude",
+          "definition": "The intensity of the sound at a place is the energy transmitted per second per unit area held normally to the direction of sound.",
+          "formula": "I = (1/2) * rho * v * omega^2 * A^2",
+          "symbols": {
+            "rho": "density of medium",
+            "v": "velocity of sound wave",
+            "omega": "angular frequency of sound wave",
+            "A": "amplitude of sound wave"
+          }
+        },
+        {
+          "id": "C6_DEF_19",
+          "term": "Intensity of a wave",
+          "definition": "The intensity of a wave is directly proportional to the square of the amplitude of the wave.",
+          "formula": "I ∝ A^2"
+        }
+      ]
+    },
+    {
+      "chapter": 7,
+      "title": "Applications of Light and Optical Instruments",
+      "definitions": [
+        {
+          "id": "C7_DEF_01",
+          "term": "The camera",
+          "definition": "A camera is an optical instrument that forms and records an image of an object."
+        },
+        {
+          "id": "C7_DEF_02",
+          "term": "Convex lens",
+          "definition": "A convex lens focuses the light from the object to form a real inverted image on the film or electronic sensor."
+        },
+        {
+          "id": "C7_DEF_03",
+          "term": "Diaphragm",
+          "definition": "A diaphragm is placed behind the convex lens to control the amount of light energy falling on the film."
+        },
+        {
+          "id": "C7_DEF_04",
+          "term": "Aperture",
+          "definition": "The aperture is a circular opening through which the light passes. It can be made wide or narrow by adjusting the diaphragm. The size of the diameter of the aperture is expressed in terms of f-numbers. The f-number of a camera is the ratio of the focal length of the lens to the diameter of the aperture."
+        },
+        {
+          "id": "C7_DEF_05",
+          "term": "Shutter",
+          "definition": "A shutter controls the time during which light enters the camera through the lens."
+        },
+        {
+          "id": "C7_DEF_06",
+          "term": "Focusing ring",
+          "definition": "A camera consists of a focusing ring by which the distance between the lens and the film can be adjusted to obtain a sharp image on the film."
+        },
+        {
+          "id": "C7_DEF_07",
+          "term": "Film",
+          "definition": "The film at the back of the camera is actually a screen which receives the image. In a digital camera, the film is replaced by an electronic sensor made up of millions of tiny pixels which respond to light."
+        },
+        {
+          "id": "C7_DEF_08",
+          "term": "Human eye",
+          "definition": "Human eye consists of sense organs which are capable of receiving visual images and sending the information to the brain."
+        },
+        {
+          "id": "C7_DEF_09",
+          "term": "Farsightedness (Hyperopia)",
+          "definition": "Farsightedness is a defect of vision in which distant objects are seen clearly, but objects nearby are blurry."
+        },
+        {
+          "id": "C7_DEF_10",
+          "term": "Nearsightedness (Myopia)",
+          "definition": "Nearsightedness is a defect of vision in which near objects are seen clearly, but objects far away are blurry."
+        },
+        {
+          "id": "C7_DEF_11",
+          "term": "Least distance of distinct vision",
+          "definition": "People with normal vision can see an object in greatest detail when it is placed at a certain distance from the eye. This distance, known as the least distance of distinct vision, is about 25 cm."
+        },
+        {
+          "id": "C7_DEF_12",
+          "term": "Maximum distance of distinct vision",
+          "definition": "People with normal vision can see clearly objects which are at infinity. Thus, for normal vision, the maximum distance of distinct vision is infinity."
+        },
+        {
+          "id": "C7_DEF_13",
+          "term": "Compound microscope",
+          "definition": "A microscope is an optical instrument which uses lenses to make enlarged images of objects that are too small for the unaided eye to see."
+        },
+        {
+          "id": "C7_DEF_14",
+          "term": "Magnifying power of a compound microscope",
+          "definition": "The magnifying power (MP) of a compound microscope is the product of the magnification of the objective and the magnifying power of the eyepiece.",
+          "formula": "MP = (v_o / u_o) * (25 / u_e)"
+        },
+        {
+          "id": "C7_DEF_15",
+          "term": "Electron microscope",
+          "definition": "An electron microscope is a microscope with high magnification and resolution, employing electron beams in place of light and using electron lenses."
+        },
+        {
+          "id": "C7_DEF_16",
+          "term": "Telescope",
+          "definition": "An optical instrument used for viewing distant objects is called a telescope."
+        },
+        {
+          "id": "C7_DEF_17",
+          "term": "Astronomical telescope",
+          "definition": "The refracting astronomical telescope consists of an objective of long focal length and an eyepiece of short focal length."
+        },
+        {
+          "id": "C7_DEF_18",
+          "term": "Magnifying power of astronomical telescope",
+          "definition": "The magnifying power (MP) of the refracting astronomical telescope is defined as the ratio of the angle beta subtended by the image seen by the eye through the optical instrument to the angle alpha subtended by the object as seen without the instrument.",
+          "formula": "MP = beta / alpha"
+        },
+        {
+          "id": "C7_DEF_19",
+          "term": "Total reflecting prisms",
+          "definition": "Total reflecting prisms (90°-45°-45° prisms) are used in binoculars to reduce the length of the terrestrial telescope."
+        },
+        {
+          "id": "C7_DEF_20",
+          "term": "Binocular",
+          "definition": "A binocular is an optical instrument which consists of a pair of telescopes, one for each eye, and those telescopes employ the total reflecting prism."
+        },
+        {
+          "id": "C7_DEF_21",
+          "term": "Laser",
+          "definition": "A laser, acronym for Light Amplification by Stimulated Emission of Radiation, is a source of a narrow beam of intense, monochromatic, coherent light in the visible, infrared, or ultraviolet part of the electromagnetic radiation."
+        },
+        {
+          "id": "C7_DEF_22",
+          "term": "Spectrometer",
+          "definition": "A spectrometer is a scientific instrument used to separate and measure spectral components of a physical phenomenon."
+        },
+        {
+          "id": "C7_DEF_23",
+          "term": "Photometry",
+          "definition": "Photometry is the science of measuring visible light in units that are weighted to the sensitivity of the human eye. The human eye responds only to light having wavelengths between about 400 nm and 700 nm."
+        },
+        {
+          "id": "C7_DEF_24",
+          "term": "Luminous intensity",
+          "definition": "Luminous intensity I_v is a measure of the luminous flux emitted by a light source in a direction per unit solid angle.",
+          "formula": "I_v = phi / Omega",
+          "symbols": {
+            "I_v": "luminous intensity",
+            "phi": "luminous flux",
+            "Omega": "solid angle"
+          }
+        },
+        {
+          "id": "C7_DEF_25",
+          "term": "Luminance",
+          "definition": "Luminance L_v is the luminous intensity per unit area of light travelling in a given direction."
+        },
+        {
+          "id": "C7_DEF_26",
+          "term": "Illuminance",
+          "definition": "Illuminance E_v is the total luminous flux incident on a surface per unit area.",
+          "formula": "E_v = phi / A = (I_v * Omega) / A = I_v / r^2",
+          "symbols": {
+            "A": "illuminated surface area",
+            "Omega": "solid angle"
+          }
+        },
+        {
+          "id": "C7_DEF_27",
+          "term": "The Inverse Square Law of Illuminance",
+          "definition": "The illuminance E_v at any point on a surface is inversely proportional to the square of the distance r between the source and the surface.",
+          "formula": "E_v = (I_v * cos(theta)) / r^2",
+          "symbols": {
+            "E_v": "illuminance",
+            "I_v": "luminous intensity",
+            "theta": "angle between the direction of light and normal to the illuminated surface",
+            "r": "distance away from the source"
+          }
+        }
+      ]
+    },
+    {
+      "chapter": 8,
+      "title": "Interference and Diffraction of Light",
+      "definitions": [
+        {
+          "id": "C8_DEF_01",
+          "term": "Wavefront",
+          "definition": "A wavefront is defined as a surface associated with a propagating wave which is a locus of all points having the same phase of the wave."
+        },
+        {
+          "id": "C8_DEF_02",
+          "term": "Phase (Phase Angle)",
+          "definition": "The angular position of a point of a periodic wave is known as the phase angle."
+        },
+        {
+          "id": "C8_DEF_03",
+          "term": "Phase difference",
+          "definition": "The different states of periodic waves at the same instant are represented by phase difference. The phase difference is the difference in the phase angle of two waves."
+        },
+        {
+          "id": "C8_DEF_04",
+          "term": "Path difference",
+          "definition": "Path difference indicates the distance between two points measured along the direction of propagation of the wave through the medium."
+        },
+        {
+          "id": "C8_DEF_05",
+          "term": "Interference of light",
+          "definition": "Wave interference is the phenomenon that occurs when two waves meet while traveling along the same medium. If light waves interfere with one another, maximum and minimum intensity of light are obtained alternatively."
+        },
+        {
+          "id": "C8_DEF_06",
+          "term": "Interference of light waves",
+          "definition": "Interference of light waves is defined as the modification in the distribution of light energy (intensity) when two or more waves superimpose each other."
+        },
+        {
+          "id": "C8_DEF_07",
+          "term": "Fringe width",
+          "definition": "Distance between two adjacent bright (or dark) fringes is called the fringe width."
+        },
+        {
+          "id": "C8_DEF_08",
+          "term": "Diffraction of light",
+          "definition": "Diffraction is defined as the bending of waves around the corners of an obstacle (or) through an aperture into the region of geometrical shadow of the obstacle (or) aperture. Two main classes: (1) Fresnel Diffraction (source and screen at finite distance from obstacle) and (2) Fraunhofer Diffraction (infinite distance between source/screen and obstacle)."
+        },
+        {
+          "id": "C8_DEF_09",
+          "term": "Diffraction grating",
+          "definition": "A diffraction grating is a component of optical devices which consists of a large number of parallel slits of the same width separated by equal opaque spaces. Two types: (i) transmission grating and (ii) reflection grating."
+        },
+        {
+          "id": "C8_DEF_10",
+          "term": "The grating constant (N)",
+          "definition": "The number of lines (or) slits per unit length (lines per cm) is called the grating constant. The distance between adjacent slits (d) is d = 1 / N.",
+          "formula": "d = 1 / N"
+        }
+      ]
+    },
+    {
+      "chapter": 9,
+      "title": "Capacitor and Capacitance",
+      "definitions": [
+        {
+          "id": "C9_DEF_01",
+          "term": "Capacitor",
+          "definition": "A capacitor is an electrical device that stores electrical energy in the form of an electric field."
+        },
+        {
+          "id": "C9_DEF_02",
+          "term": "Capacitance (C)",
+          "definition": "The capacitance of a capacitor is defined as the ratio of the charge to the potential difference of the capacitor.",
+          "formula": "C = Q / V",
+          "symbols": {
+            "C": "capacitance of the capacitor",
+            "Q": "charge of the capacitor",
+            "V": "potential difference between two conductors of the capacitor"
+          }
+        },
+        {
+          "id": "C9_DEF_03",
+          "term": "One Farad",
+          "definition": "If the potential difference of the capacitor is 1 V when it is given a charge of 1 C, its capacitance is 1 C V^-1 (or) 1 F. Therefore, 1 Farad is equivalent to 1 C V^-1."
+        },
+        {
+          "id": "C9_DEF_04",
+          "term": "Electric capacity of the conductor",
+          "definition": "The amount of charge given to a conductor to change its potential by one unit is called the electric capacity of the conductor."
+        },
+        {
+          "id": "C9_DEF_05",
+          "term": "Parallel-plate capacitor",
+          "definition": "A parallel-plate capacitor is the simplest capacitor. It consists of two parallel metal plates separated by air or other insulating material."
+        },
+        {
+          "id": "C9_DEF_06",
+          "term": "Charging a capacitor",
+          "definition": "Charging a capacitor means connecting the capacitor to a battery."
+        },
+        {
+          "id": "C9_DEF_07",
+          "term": "Dielectric constant (kappa)",
+          "definition": "The dielectric constant of an insulating material is the ratio of its permittivity to that of vacuum. Equivalently, it is the ratio of the capacitance of a capacitor with an insulating material between its two conductors to the capacitance of that capacitor with a vacuum between its two conductors.",
+          "formula": "kappa = epsilon / epsilon_0",
+          "symbols": {
+            "kappa": "dielectric constant",
+            "epsilon": "permittivity of the material",
+            "epsilon_0": "permittivity of vacuum"
+          }
+        },
+        {
+          "id": "C9_DEF_08",
+          "term": "Time constant (tau)",
+          "definition": "The product of the resistance R and the capacitance C is called the time constant tau of a capacitor charging or discharging process. It is measured in seconds.",
+          "formula": "tau = R * C"
+        }
+      ]
+    },
+    {
+      "chapter": 10,
+      "title": "Electrical Energy, Power and Heating Effect of Electric Current",
+      "definitions": [
+        {
+          "id": "C10_DEF_01",
+          "term": "Electromotive force (emf)",
+          "definition": "Electromotive force, abbreviated as emf, is the amount of energy provided by the battery per unit charge to move round the complete circuit."
+        },
+        {
+          "id": "C10_DEF_02",
+          "term": "Terminal voltage (Available voltage)",
+          "definition": "The potential difference across the terminals of a battery connected to an external circuit is called the terminal voltage (or available voltage) of the battery."
+        },
+        {
+          "id": "C10_DEF_03",
+          "term": "Electrical energy",
+          "definition": "Electrical energy is energy associated with the flow of charge through any part of a circuit."
+        },
+        {
+          "id": "C10_DEF_04",
+          "term": "Electrical power",
+          "definition": "Electrical power is the rate of transfer of electrical energy."
+        },
+        {
+          "id": "C10_DEF_05",
+          "term": "Joule's law",
+          "definition": "Joule's law states that the amount of heat produced in a resistor due to a current flowing through it is directly proportional to the square of the current, the value of resistance, and the time taken by the current to pass through the resistor."
+        },
+        {
+          "id": "C10_DEF_06",
+          "term": "Fuse",
+          "definition": "A fuse is a thin short wire of tin-lead alloy which is used in electric circuits to prevent electrical appliances from being damaged if excessive current flows through them."
+        },
+        {
+          "id": "C10_DEF_07",
+          "term": "Light bulb",
+          "definition": "An electrical light bulb is made of a glass bulb consisting of a tungsten filament which has a high melting point (~3000 °C)."
+        }
+      ]
+    },
+    {
+      "chapter": 11,
+      "title": "Electromagnetic Induction, Generation and Distribution of Electricity",
+      "definitions": [
+        {
+          "id": "C11_DEF_01",
+          "term": "Direct Current (DC)",
+          "definition": "Direct current is a steady unidirectional current. In a direct current, the electrons flow steadily in the same direction all the time."
+        },
+        {
+          "id": "C11_DEF_02",
+          "term": "Alternating Current (AC)",
+          "definition": "Alternating current is a current that reverses its direction at regular time intervals. In an alternating current, the direction of the flow of electrons changes periodically."
+        },
+        {
+          "id": "C11_DEF_03",
+          "term": "Electromagnetic induction",
+          "definition": "A current flows through a loop of wire whenever there is a change in the magnetic lines of force through the loop. This phenomenon is called electromagnetic induction."
+        },
+        {
+          "id": "C11_DEF_04",
+          "term": "Induced current",
+          "definition": "The current produced by electromagnetic induction is called an induced current."
+        },
+        {
+          "id": "C11_DEF_05",
+          "term": "Induced emf",
+          "definition": "The electromotive force (emf) which causes the induced current to flow is called an induced emf."
+        },
+        {
+          "id": "C11_DEF_06",
+          "term": "Magnetic flux density",
+          "definition": "The magnetic flux density or magnetic induction B is the number of magnetic lines of force passing perpendicularly through a unit area of material.",
+          "formula": "B = mu * H",
+          "symbols": {
+            "B": "magnetic flux density",
+            "H": "magnetic field strength (or) magnetic field intensity",
+            "mu": "permeability of the medium in which the magnetic field exists"
+          }
+        },
+        {
+          "id": "C11_DEF_07",
+          "term": "Magnetic flux",
+          "definition": "Magnetic flux phi_B is a measurement of the total magnetic lines of force which pass through a surface area.",
+          "formula": "phi_B = integral(B . dA) = B * A * cos(theta)",
+          "symbols": {
+            "dA": "elemental surface area",
+            "theta": "angle between the magnetic field B and dA"
+          }
+        },
+        {
+          "id": "C11_DEF_08",
+          "term": "Faraday's Law",
+          "definition": "The magnitude of induced emf in a wire loop is directly proportional to the rate of change of magnetic flux through that loop.",
+          "formula": "E = -N * (dPhi_B / dt)",
+          "symbols": {
+            "E": "magnitude of induced emf",
+            "Phi_B": "magnetic flux through the wire loop",
+            "N": "number of turns in wire loop"
+          }
+        },
+        {
+          "id": "C11_DEF_09",
+          "term": "Lenz's Law",
+          "definition": "An induced emf is always in a direction that opposes the change in the original magnetic flux that causes it."
+        },
+        {
+          "id": "C11_DEF_10",
+          "term": "AC Generator",
+          "definition": "A generator is an electromagnetic device which converts mechanical energy into electrical energy. Most generators give out alternating current. AC generators are also called alternators.",
+          "notes": [
+            "Induced emf can be increased by: (1) increasing the speed of rotation of the coil, (2) increasing the area, (3) increasing the number of turns in the coil, and (4) using stronger magnets."
+          ]
+        },
+        {
+          "id": "C11_DEF_11",
+          "term": "Transformer",
+          "definition": "A transformer is used to change the voltage of an alternating current."
+        },
+        {
+          "id": "C11_DEF_12",
+          "term": "Lamination",
+          "definition": "The core of a transformer is built up of thin iron sheets of high resistance called lamination."
+        },
+        {
+          "id": "C11_DEF_13",
+          "term": "Primary coil and secondary coil",
+          "definition": "The coil connected to an alternating voltage source is called the primary coil (P). The other coil (S), called the secondary coil, is connected to an electrical device to which electrical power is to be supplied."
+        },
+        {
+          "id": "C11_DEF_14",
+          "term": "Eddy currents",
+          "definition": "In a transformer, the changing magnetic field not only induces currents in the secondary coil, but also induces currents in the iron core itself. These currents flow in little circles in the iron core and are called eddy currents."
+        },
+        {
+          "id": "C11_DEF_15",
+          "term": "Step-down transformer",
+          "definition": "If the secondary has fewer turns than the primary, the voltage obtained from the secondary is smaller than the voltage applied to the primary; such a transformer is called a step-down transformer."
+        },
+        {
+          "id": "C11_DEF_16",
+          "term": "Step-up transformer",
+          "definition": "If the secondary has more turns than the primary, the voltage obtained from the secondary is greater than the voltage applied to the primary; such a transformer is called a step-up transformer."
+        },
+        {
+          "id": "C11_DEF_17",
+          "term": "Efficiency of a transformer",
+          "definition": "The efficiency of a transformer is the ratio of the output power to the input power.",
+          "formula": "Efficiency = (Output Power / Input Power) * 100%",
+          "notes": [
+            "To improve efficiency: (1) Use soft magnetic material for the core; (2) Use a laminated core to reduce eddy current; (3) Use a special core design so the primary magnetic field completely links with the secondary coil; (4) Use low-resistance copper wires as coils to reduce heat loss."
+          ]
+        },
+        {
+          "id": "C11_DEF_18",
+          "term": "Power circuit (Ring main circuit)",
+          "definition": "A power circuit is an electrical system in which distribution points (power sockets) are connected to the main supply in a continuous closed circuit (ring main circuit). The live, neutral, and earth wires form a loop of cable from the consumer unit to all sockets and back."
+        },
+        {
+          "id": "C11_DEF_19",
+          "term": "Heating circuit",
+          "definition": "A heating circuit is for appliances such as electric cookers, ovens, hot plates, washing machines, and dryers. Because they use large amounts of power, they have their own circuits, each protected by a 30 A fuse."
+        },
+        {
+          "id": "C11_DEF_20",
+          "term": "Circuit breaker",
+          "definition": "A circuit breaker is an automatic switch used to prevent overloading in electrical appliances for safety reasons. It trips (turns OFF) when the current rises above the specified value and can be reset by turning it ON or pressing a button."
+        },
+        {
+          "id": "C11_DEF_21",
+          "term": "Earthing",
+          "definition": "Earthing (or grounding) connects specific parts of an electric power system with the ground (the earth's conductive surface) for safety and functional purposes."
+        },
+        {
+          "id": "C11_DEF_22",
+          "term": "Live wire",
+          "definition": "The voltage of the live wire goes alternately negative and positive, making the current flow backwards and forwards through the circuit."
+        },
+        {
+          "id": "C11_DEF_23",
+          "term": "Neutral wire",
+          "definition": "The neutral wire completes the circuit and is kept at zero voltage by the electricity supply company."
+        },
+        {
+          "id": "C11_DEF_24",
+          "term": "Earth wire",
+          "definition": "The earth wire is a safety wire connecting the metal body of an appliance to earth to stop it from becoming live. If the live wire touches the metal body, current immediately flows to earth and blows the fuse."
+        }
+      ]
+    },
+    {
+      "chapter": 12,
+      "title": "Digital Electronics and Communication System",
+      "definitions": [
+        {
+          "id": "C12_DEF_01",
+          "term": "Electronics",
+          "definition": "The branch of physics and technology concerned with the design of circuits using transistors, integrated circuits, and microchips, and with the behaviour and movement of electrons in a semiconductor, conductor, or vacuum."
+        },
+        {
+          "id": "C12_DEF_02",
+          "term": "Zener diode",
+          "definition": "A Zener diode is a heavily doped semiconductor (silicon or germanium) pn junction diode."
+        },
+        {
+          "id": "C12_DEF_03",
+          "term": "Zener effect",
+          "definition": "When the voltage across the terminals of a Zener diode is reversed and reaches the Zener voltage V_z (breakdown voltage or knee voltage), the junction breaks down and current flows in the reverse direction."
+        },
+        {
+          "id": "C12_DEF_04",
+          "term": "Light Emitting Diode (LED)",
+          "definition": "An LED is a semiconductor light source that emits a fairly narrow bandwidth of visible or invisible light when its internal diode junction attains a forward-biased current or voltage.",
+          "advantages": [
+            "Very low voltage (1 to 2 V) and current (5 to 20 mA) are enough to drive the LED.",
+            "Less power consumption (less than 150 mW).",
+            "Fast action and no warm-up time (response time is about 10 ns).",
+            "Miniature in size and hence lightweight.",
+            "Long life span and ruggedness.",
+            "More reliable and efficient under cold temperature."
+          ],
+          "disadvantages": [
+            "A slight excess in voltage or current can damage the device.",
+            "Much wider bandwidth (wavelength spread) compared to the laser.",
+            "Device temperature depends on radiant output power and wavelength.",
+            "Less effective in wide areas."
+          ]
+        },
+        {
+          "id": "C12_DEF_05",
+          "term": "Photodiode",
+          "definition": "A photodiode is a semiconductor device that converts light into electric current."
+        },
+        {
+          "id": "C12_DEF_06",
+          "term": "Light Dependent Resistor (LDR / Photoresistor / Photocell)",
+          "definition": "A light dependent resistor (LDR) is a light-controlled variable resistor."
+        },
+        {
+          "id": "C12_DEF_07",
+          "term": "Thermistor",
+          "definition": "A thermistor is a temperature sensor that exhibits a large change in resistance proportional to a change in temperature."
+        },
+        {
+          "id": "C12_DEF_08",
+          "term": "Liquid crystal",
+          "definition": "Liquid crystals are a state of matter which has properties between those of conventional liquids and those of solid crystals."
+        },
+        {
+          "id": "C12_DEF_09",
+          "term": "Liquid Crystal Display (LCD)",
+          "definition": "A liquid crystal display (LCD) is a flat-panel display or other electronically modulated optical device that uses the light-modulating properties of liquid crystals combined with polarizers."
+        },
+        {
+          "id": "C12_DEF_10",
+          "term": "Polarizer",
+          "definition": "A polarizer is an optical device that can convert an unpolarized light wave into a polarized light wave by blocking all other vibrations."
+        },
+        {
+          "id": "C12_DEF_11",
+          "term": "Digital electronics",
+          "definition": "Digital electronics is a field of electronics involving the study of digital signals and the engineering of devices that use or produce them."
+        },
+        {
+          "id": "C12_DEF_12",
+          "term": "Integrated Circuit (IC)",
+          "definition": "An IC (chip or microchip) is a semiconductor wafer on which thousands or millions of tiny resistors, capacitors, and transistors are fabricated."
+        },
+        {
+          "id": "C12_DEF_13",
+          "term": "Boolean algebra",
+          "definition": "Boolean algebra is a branch of mathematics where variables can have only two possible values: false and true, or logic values 0 and 1."
+        },
+        {
+          "id": "C12_DEF_14",
+          "term": "Fire alarm system",
+          "definition": "Consists of a smoke detector (A), heat detector (B), OR gate (P = A + B for alarm), and AND gate (Q = AB for extinguisher). Alarm turns on when either smoke or heat is detected; extinguisher operates when both are detected.",
+          "truth_table": [
+            {
+              "A": 0,
+              "B": 0,
+              "P_alarm": 0,
+              "Q_extinguisher": 0
+            },
+            {
+              "A": 0,
+              "B": 1,
+              "P_alarm": 1,
+              "Q_extinguisher": 0
+            },
+            {
+              "A": 1,
+              "B": 0,
+              "P_alarm": 1,
+              "Q_extinguisher": 0
+            },
+            {
+              "A": 1,
+              "B": 1,
+              "P_alarm": 1,
+              "Q_extinguisher": 1
+            }
+          ]
+        },
+        {
+          "id": "C12_DEF_15",
+          "term": "Street lighting system",
+          "definition": "Allows street lights to be turned on manually by a switch at any time or automatically by a light sensor when it is dark (Dark = 0, Bright = 1; ON = 1, OFF = 0).",
+          "truth_table": [
+            {
+              "switch": 1,
+              "light_sensor": 0,
+              "street_light": 1
+            },
+            {
+              "switch": 1,
+              "light_sensor": 1,
+              "street_light": 1
+            },
+            {
+              "switch": 0,
+              "light_sensor": 0,
+              "street_light": 1
+            },
+            {
+              "switch": 0,
+              "light_sensor": 1,
+              "street_light": 0
+            }
+          ]
+        },
+        {
+          "id": "C12_DEF_16",
+          "term": "Information source",
+          "definition": "A device that generates information (messages or data) to be transmitted, such as a microphone or computer keyboard."
+        },
+        {
+          "id": "C12_DEF_17",
+          "term": "Transmitter",
+          "definition": "The arrangement that processes the message signal into an appropriate form for transmission and subsequent reception."
+        },
+        {
+          "id": "C12_DEF_18",
+          "term": "Channel",
+          "definition": "The medium that connects transmitter and receiver to convey information (e.g., copper wires, coaxial cable, optical fibre, radio links, satellite channel)."
+        },
+        {
+          "id": "C12_DEF_19",
+          "term": "Noise",
+          "definition": "An unwanted signal that disturbs, interferes with, and affects the transmitted signal. Measured in terms of SNR (signal-to-noise ratio). Digital signals are more immune to noise than analog signals."
+        },
+        {
+          "id": "C12_DEF_20",
+          "term": "Receiver",
+          "definition": "Reconstructs the transmitted signal and delivers it to the destination. Contains amplifiers, oscillators, mixers, tuned circuits, filters, and a demodulator (detector)."
+        },
+        {
+          "id": "C12_DEF_21",
+          "term": "Modes of communication system",
+          "definition": "Two basic modes: point-to-point (single transmitter and receiver, e.g., telephony) and broadcast (one transmitter and many receivers, e.g., radio and television)."
+        },
+        {
+          "id": "C12_DEF_22",
+          "term": "Analog communication",
+          "definition": "Transfers voice, image, and video using continuous analog signals (varying in amplitude, phase, or another property with time). Block diagram: Analog Input -> Input Transducer -> Modulator -> Channel -> Demodulator -> Output Transducer -> Output Message."
+        },
+        {
+          "id": "C12_DEF_23",
+          "term": "Digital communication",
+          "definition": "Transfers data in the form of a discrete digital bit stream (0 or 1) broken into packets; transmission errors can be detected and corrected. Block diagram: Information Source -> Encoder -> Modulator -> Channel -> Demodulator -> Decoder -> Destination."
+        },
+        {
+          "id": "C12_DEF_24",
+          "term": "Wired (Line) communication",
+          "definition": "Uses a physical connection (transmission line) between source and destination, such as co-axial cable, parallel wire lines, twisted pair cables, and optical fiber."
+        },
+        {
+          "id": "C12_DEF_25",
+          "term": "Transducer",
+          "definition": "A device for converting a non-electrical input into an electrical signal, or vice versa."
+        },
+        {
+          "id": "C12_DEF_26",
+          "term": "Transduction",
+          "definition": "The process of converting energy from one form to another."
+        },
+        {
+          "id": "C12_DEF_27",
+          "term": "Sensor",
+          "definition": "A device which produces a measurable response due to a change in physical conditions."
+        },
+        {
+          "id": "C12_DEF_28",
+          "term": "Modulation",
+          "definition": "The process of changing some characteristics (e.g., amplitude, frequency, or phase) of a carrier wave (e.g., radio wave) in accordance with the intensity of the signal."
+        },
+        {
+          "id": "C12_DEF_29",
+          "term": "Amplitude modulation (AM)",
+          "definition": "When the amplitude of a high-frequency carrier wave is changed in accordance with the intensity of the signal."
+        },
+        {
+          "id": "C12_DEF_30",
+          "term": "Frequency modulation (FM)",
+          "definition": "When the frequency of a carrier wave is changed in accordance with the intensity of the signal."
+        },
+        {
+          "id": "C12_DEF_31",
+          "term": "Phase modulation",
+          "definition": "A modulation pattern that encodes information as variations in the instantaneous phase of a carrier wave."
+        },
+        {
+          "id": "C12_DEF_32",
+          "term": "Comparison of FM and AM",
+          "fm": [
+            "The amplitude of the carrier wave remains constant with modulation.",
+            "The carrier frequency changes according to the strength of the modulating signal.",
+            "The carrier frequency changes with modulation.",
+            "FM radio ranges in a higher spectrum from 88 to 108 MHz, or 1200 to 2400 bits per second."
+          ],
+          "am": [
+            "The amplitude of the carrier wave changes with modulation.",
+            "The carrier amplitude changes according to the strength of the modulating signal.",
+            "The carrier frequency remains constant with modulation.",
+            "AM radio ranges from 535 to 1705 kHz, or up to 1200 bits per second."
+          ]
+        },
+        {
+          "id": "C12_DEF_33",
+          "term": "Demodulation or detection",
+          "definition": "The process of recovering the audio signal from the modulated wave."
+        },
+        {
+          "id": "C12_DEF_34",
+          "term": "Demodulator",
+          "definition": "An electronic circuit (or computer program in a software-defined radio) used to recover the information content from the modulated carrier wave."
+        }
+      ]
+    },
+    {
+      "chapter": 13,
+      "title": "Modern Physics",
+      "definitions": [
+        {
+          "id": "C13_DEF_01",
+          "term": "Radioactivity",
+          "definition": "The emission of alpha, beta, and gamma radiations from the nucleus of unstable atoms (such as uranium)."
+        },
+        {
+          "id": "C13_DEF_02",
+          "term": "Alpha decay",
+          "definition": "A process in which an atomic nucleus emits an alpha particle (helium nucleus) and transforms into a different atomic nucleus, with mass number reduced by 4 and atomic number reduced by 2.",
+          "formula": "_Z^A X -> _{Z-2}^{A-4} Y + _2^4 He",
+          "example": "_92^{238} U -> _90^{234} Th + _2^4 He"
+        },
+        {
+          "id": "C13_DEF_03",
+          "term": "Beta-minus decay",
+          "definition": "A process in which a neutron in an atomic nucleus changes to a proton with the emission of an electron (beta-) and an antineutrino. Mass number remains unchanged; atomic number increases by 1.",
+          "formula": "_Z^A X -> _{Z+1}^A Y + _{-1}^0 e + antineutrino"
+        },
+        {
+          "id": "C13_DEF_04",
+          "term": "Beta-plus decay",
+          "definition": "A process in which a proton in an atomic nucleus changes into a neutron with the emission of a positron (beta+) and a neutrino. Mass number remains unchanged; atomic number decreases by 1.",
+          "formula": "_Z^A X -> _{Z-1}^A Y + _{+1}^0 e + neutrino"
+        },
+        {
+          "id": "C13_DEF_05",
+          "term": "Gamma decay",
+          "definition": "The daughter nucleus resulting from alpha or beta decay is left in an excited state and decays to a lower energy state by emitting a gamma ray photon. Atomic number and mass number remain unchanged.",
+          "formula": "_Z^A X* -> _Z^A X + _0^0 gamma"
+        },
+        {
+          "id": "C13_DEF_06",
+          "term": "Properties of alpha rays",
+          "definition": "1. Consist of helium nuclei (+2e = +3.2 × 10^-19 C; 2 protons, 2 neutrons). 2. Can be deflected by electric and magnetic fields. 3. Most ionizing of the three rays. 4. Least penetrating of the three rays. 5. Can be stopped by a thick sheet of paper."
+        },
+        {
+          "id": "C13_DEF_07",
+          "term": "Properties of beta rays",
+          "definition": "1. Consist of electrons (-e) or positrons (+e) moving with varying speeds. 2. Can be deflected by electric and magnetic fields. 3. Less ionizing than alpha rays. 4. More penetrating than alpha rays. 5. Can be stopped by a few millimetres of aluminium."
+        },
+        {
+          "id": "C13_DEF_08",
+          "term": "Properties of gamma rays",
+          "definition": "1. Electromagnetic waves (high-energy photons) with no charge and shorter wavelengths than X-rays. 2. Cannot be deflected by electric and magnetic fields. 3. Least ionizing of the three rays. 4. Most penetrating of the three rays. 5. Intensity greatly reduced by several centimetres of lead, never completely stopped."
+        },
+        {
+          "id": "C13_DEF_09",
+          "term": "Activity",
+          "definition": "The rate of decay of a radioactive sample (rate at which alpha particles, beta particles, or gamma rays are emitted)."
+        },
+        {
+          "id": "C13_DEF_10",
+          "term": "Half-life",
+          "definition": "The time for half the atoms in a radioactive sample to decay."
+        },
+        {
+          "id": "C13_DEF_11",
+          "term": "Radioisotope",
+          "definition": "An atom with an unstable nucleus which undergoes radioactive decay, resulting in the emission of alpha, beta, and gamma rays."
+        },
+        {
+          "id": "C13_DEF_12",
+          "term": "Tracer",
+          "definition": "A small amount of radioactive isotope introduced into a system in order to follow the behaviour of some components of that system."
+        },
+        {
+          "id": "C13_DEF_13",
+          "term": "Radiotherapy",
+          "definition": "Treatment with radiation is known as radiotherapy."
+        },
+        {
+          "id": "C13_DEF_14",
+          "term": "Radioactive dating",
+          "definition": "A technique for estimating the age of an object by measuring the amounts of various radioisotopes present in it."
+        },
+        {
+          "id": "C13_DEF_15",
+          "term": "Carbon dating",
+          "definition": "A technique for estimating the age of the remains of plants and animals by measuring the activity of carbon-14 present in the remains."
+        },
+        {
+          "id": "C13_DEF_16",
+          "term": "Nuclear reaction",
+          "definition": "A process in which a particle or gamma radiation penetrates into a nucleus and changes its configuration."
+        },
+        {
+          "id": "C13_DEF_17",
+          "term": "Exothermic reaction",
+          "definition": "If the total mass before a nuclear reaction is greater than the total mass after reaction, this mass defect is released as energy according to E = mc^2."
+        },
+        {
+          "id": "C13_DEF_18",
+          "term": "Endothermic reaction",
+          "definition": "If the total mass before a nuclear reaction is less than the total mass after reaction, external energy must be provided for the reaction to take place."
+        },
+        {
+          "id": "C13_DEF_19",
+          "term": "Nuclear fission",
+          "definition": "When a neutron strikes and penetrates a uranium-235 nucleus, it becomes highly unstable and splits into two lighter nuclei, shooting out two or three neutrons and releasing energy."
+        },
+        {
+          "id": "C13_DEF_20",
+          "term": "Chain reaction",
+          "definition": "If neutrons emitted from a fission reaction go on to split other uranium-235 nuclei and so on, resulting in a huge and rapid release of energy."
+        },
+        {
+          "id": "C13_DEF_21",
+          "term": "Nuclear reactor",
+          "definition": "A device in which a fission chain reaction can be initiated, maintained, and controlled."
+        },
+        {
+          "id": "C13_DEF_22",
+          "term": "Fissionable nuclear fuel",
+          "definition": "The material for a fission reaction to take place."
+        },
+        {
+          "id": "C13_DEF_23",
+          "term": "Moderator",
+          "definition": "A material used to slow down fast neutrons released from a fission process."
+        },
+        {
+          "id": "C13_DEF_24",
+          "term": "Coolant",
+          "definition": "Extracts the heat produced by fission fragments when they slow down and stop in the reactor material."
+        },
+        {
+          "id": "C13_DEF_25",
+          "term": "Control rods",
+          "definition": "Used to control the rate of reaction by raising or lowering them in the core."
+        },
+        {
+          "id": "C13_DEF_26",
+          "term": "Reactor vessel",
+          "definition": "A pressurized steel vessel that contains the reactor core, moderator, coolant, and control rods."
+        },
+        {
+          "id": "C13_DEF_27",
+          "term": "Shielding",
+          "definition": "A protective barrier (containment structure), usually a dense material, that reduces the passage of radiation from radioactive materials by absorbing them."
+        },
+        {
+          "id": "C13_DEF_28",
+          "term": "Radioactive waste",
+          "definition": "Materials which are radioactive and for which there is no further use."
+        },
+        {
+          "id": "C13_DEF_29",
+          "term": "de Broglie wavelength",
+          "definition": "The wavelength associated with a moving particle (matter wave)."
+        }
+      ]
+    }
+  ]
+}

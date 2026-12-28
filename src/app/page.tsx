@@ -21,9 +21,20 @@ import {
   loadMutedPref,
   saveMutedPref,
 } from '@/lib/storage';
+import {
+  AutoAlarmConfig,
+  loadAndAutoSetAlarm,
+  requestOutOfAppNotificationPermission,
+  saveAlarmConfig,
+  sendRealtimeOutOfAppNotification,
+} from '@/lib/studySync';
+import { buildInstantNote } from '@/lib/studyNote';
 import QuizEngine, { getQuestionKey } from '@/components/QuizEngine';
 import FlashcardDeck from '@/components/FlashcardDeck';
-import WaterTabBar from '@/components/WaterTabBar';
+import PhysicsOneMarkQuiz, {
+  PhysicsQType,
+  UnifiedPhysicsQuestion,
+} from '@/components/PhysicsOneMarkQuiz';
 import ExamModeModal from '@/components/ExamModeModal';
 import ExamCountdownModule from '@/components/ExamCountdownModule';
 import {
@@ -46,6 +57,10 @@ import {
   BarChart3,
   Star,
   Calendar,
+  Sparkles,
+  Bell,
+  FlaskConical,
+  Atom,
 } from 'lucide-react';
 
 interface ActiveQuiz {
@@ -60,6 +75,142 @@ interface ActiveQuiz {
 
 type FilterMode = 'ALL' | QuestionType;
 type MainTab = 'chapters' | 'terms' | 'mistakes';
+type SubjectWorkspace = 'hub' | 'chemistry' | 'physics';
+
+interface PhysicsChapterBank {
+  chapter: number;
+  title: string;
+  true_false?: { id: string; question: string; answer: boolean; note?: string }[];
+  fill_in_the_blank?: { id: string; question: string; answer: string; note?: string }[];
+  choose?: {
+    id: string;
+    question: string;
+    options: Record<string, string>;
+    answer: string;
+    answer_text?: string;
+    note?: string;
+  }[];
+}
+
+interface PhysicsYearPaper {
+  year: number;
+  paper_name: string;
+  section_a?: {
+    true_false?: { no: string; question: string; answer: boolean }[];
+    fill_in_the_blank?: { no: string; question: string; answer: string }[];
+    choose?: {
+      no: string;
+      question: string;
+      options: Record<string, string>;
+      answer: string;
+    }[];
+  };
+}
+
+interface PhysicsBankFile {
+  title: string;
+  by_chapter: PhysicsChapterBank[];
+  old_questions_by_year?: PhysicsYearPaper[];
+}
+
+function extractChapterQuestions(
+  ch: PhysicsChapterBank,
+  qType: PhysicsQType
+): UnifiedPhysicsQuestion[] {
+  const list: UnifiedPhysicsQuestion[] = [];
+  const label = `Ch ${ch.chapter}: ${ch.title}`;
+
+  if (qType === 'ALL' || qType === 'TRUE_FALSE') {
+    (ch.true_false || []).forEach((item) => {
+      list.push({
+        id: item.id,
+        chapterLabel: label,
+        qType: 'TRUE_FALSE',
+        question: item.question,
+        answer: item.answer,
+        note: item.note,
+      });
+    });
+  }
+
+  if (qType === 'ALL' || qType === 'CHOOSE') {
+    (ch.choose || []).forEach((item) => {
+      list.push({
+        id: item.id,
+        chapterLabel: label,
+        qType: 'CHOOSE',
+        question: item.question,
+        options: item.options,
+        answer: item.answer,
+        answerText: item.answer_text,
+        note: item.note,
+      });
+    });
+  }
+
+  if (qType === 'ALL' || qType === 'FILL_IN_THE_BLANK') {
+    (ch.fill_in_the_blank || []).forEach((item) => {
+      list.push({
+        id: item.id,
+        chapterLabel: label,
+        qType: 'FILL_IN_THE_BLANK',
+        question: item.question,
+        answer: item.answer,
+        note: item.note,
+      });
+    });
+  }
+
+  return list;
+}
+
+function extractYearPaperQuestions(
+  paper: PhysicsYearPaper,
+  qType: PhysicsQType
+): UnifiedPhysicsQuestion[] {
+  const list: UnifiedPhysicsQuestion[] = [];
+  const sec = paper.section_a;
+  if (!sec) return list;
+
+  if (qType === 'ALL' || qType === 'TRUE_FALSE') {
+    (sec.true_false || []).forEach((item, i) => {
+      list.push({
+        id: `${paper.year}_TF_${i}`,
+        chapterLabel: paper.paper_name,
+        qType: 'TRUE_FALSE',
+        question: `${item.no} ${item.question}`,
+        answer: item.answer,
+      });
+    });
+  }
+
+  if (qType === 'ALL' || qType === 'CHOOSE') {
+    (sec.choose || []).forEach((item, i) => {
+      list.push({
+        id: `${paper.year}_CH_${i}`,
+        chapterLabel: paper.paper_name,
+        qType: 'CHOOSE',
+        question: `${item.no} ${item.question}`,
+        options: item.options,
+        answer: item.answer,
+      });
+    });
+  }
+
+  if (qType === 'ALL' || qType === 'FILL_IN_THE_BLANK') {
+    (sec.fill_in_the_blank || []).forEach((item, i) => {
+      list.push({
+        id: `${paper.year}_FIB_${i}`,
+        chapterLabel: paper.paper_name,
+        qType: 'FILL_IN_THE_BLANK',
+        question: `${item.no} ${item.question}`,
+        answer: item.answer,
+      });
+    });
+  }
+
+  return list;
+}
 
 const FILTER_OPTIONS: { id: FilterMode; label: string }[] = [
   { id: 'ALL', label: 'All Types' },
@@ -68,7 +219,7 @@ const FILTER_OPTIONS: { id: FilterMode; label: string }[] = [
   { id: 'TRUE_OR_FALSE', label: 'True / False' },
 ];
 
-const MISTAKES_STORAGE_KEY = 'chem-g12-mistakes-v1';
+const MISTAKES_STORAGE_KEY = 'ttpt-study-mistakes-v1';
 
 function shuffleList<T>(list: T[]): T[] {
   const arr = [...list];
@@ -80,11 +231,41 @@ function shuffleList<T>(list: T[]): T[] {
 }
 
 export default function Home() {
+
+const [physics2Terms, setPhysics2Terms] = useState<any[]>([]);
+useEffect(() => {
+  fetch('/data/physics2.json')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data?.by_chapter) return;
+      const flattened: any[] = [];
+      for (const ch of data.by_chapter) {
+        for (const d of ch.definitions || []) {
+          flattened.push({
+            term: d.term,
+            definition: d.formula ? `${d.definition || ''} — Formula: ${d.formula}` : (d.definition || ''),
+            chapter: `[Physics] Ch. ${ch.chapter}: ${ch.title}`,
+          });
+        }
+      }
+      setPhysics2Terms(flattened);
+    })
+    .catch(() => {});
+}, []);
+
   const [data, setData] = useState<QuizData | null>(null);
+  const [physicsBank, setPhysicsBank] = useState<PhysicsBankFile | null>(null);
+  const [subjectWorkspace, setSubjectWorkspace] = useState<SubjectWorkspace>('hub');
+  const [physicsQType, setPhysicsQType] = useState<PhysicsQType>('ALL');
+  const [physicsSourceMode, setPhysicsSourceMode] = useState<'chapters' | 'years'>('chapters');
+  const [activePhysicsQuiz, setActivePhysicsQuiz] = useState<{
+    title: string;
+    subtitle: string;
+    questions: UnifiedPhysicsQuestion[];
+  } | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null);
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null);
   const [examModalOpen, setExamModalOpen] = useState(false);
-  const [examPopupOpen, setExamPopupOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'home' | 'exam'>('home');
   const [tab, setTab] = useState<MainTab>('chapters');
   const [termsView, setTermsView] = useState<'list' | 'flashcards'>('flashcards');
@@ -96,15 +277,21 @@ export default function Home() {
   const [muted, setMuted] = useState<boolean>(() => loadMutedPref());
   const [bookmarks, setBookmarks] = useState<string[]>(() => loadBookmarks());
   const [mastery, setMastery] = useState<MasteryMap>(() => loadMastery());
+  const [alarmConfig, setAlarmConfig] = useState<AutoAlarmConfig>(() => loadAndAutoSetAlarm('2026-01-01'));
+  const [statusBanner, setStatusBanner] = useState<string | null>(null);
+
   const [mistakes, setMistakes] = useState<MistakeRecord[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
       const raw = localStorage.getItem(MISTAKES_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as MistakeRecord[]) : [];
+      if (raw) return JSON.parse(raw) as MistakeRecord[];
+      const legacy = localStorage.getItem('chem-g12-mistakes-v1');
+      return legacy ? (JSON.parse(legacy) as MistakeRecord[]) : [];
     } catch {
       return [];
     }
   });
+
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
     const saved = localStorage.getItem('ios-theme');
@@ -120,17 +307,55 @@ export default function Home() {
     try {
       localStorage.setItem(MISTAKES_STORAGE_KEY, JSON.stringify(mistakes));
     } catch {
-      // ignore storage errors
+      // ignore storage quota errors
     }
   }, [mistakes]);
+
+  useEffect(() => {
+    const syncAlarmAndNotify = () => {
+      const now = new Date();
+      const dateKey = now.toISOString().slice(0, 10);
+      const currentCfg = loadAndAutoSetAlarm(dateKey);
+      setAlarmConfig(currentCfg);
+      if (!currentCfg.enabled || !currentCfg.outOfAppAlerts) return;
+
+      const slotKey = `${dateKey}-${currentCfg.hour}:${currentCfg.minute}`;
+
+      if (
+        now.getHours() === currentCfg.hour &&
+        now.getMinutes() === currentCfg.minute &&
+        currentCfg.lastNotifiedSlot !== slotKey
+      ) {
+        const updated: AutoAlarmConfig = { ...currentCfg, lastNotifiedSlot: slotKey };
+        saveAlarmConfig(updated);
+        setAlarmConfig(updated);
+        void sendRealtimeOutOfAppNotification(
+          'TTPT-Study Auto Alarm',
+          `Daily Grade 12 Chemistry & Physics session (${mistakes.length} mistakes pending review).`,
+          slotKey
+        );
+      }
+    };
+
+    syncAlarmAndNotify();
+    const timer = window.setInterval(syncAlarmAndNotify, 30000);
+    return () => window.clearInterval(timer);
+  }, [mistakes.length]);
 
   useEffect(() => {
     let active = true;
     loadCachedChaptersFromIDB().then((cached) => {
       if (active && cached.length > 0) {
-        setData((prev) => prev ?? { title: 'Chemistry', total_pages: 0, chapters: cached });
+        setData((prev) => prev ?? { title: 'Chemistry & Physics', total_pages: 0, chapters: cached });
       }
     });
+
+    fetch('/data/physics.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((pJson: PhysicsBankFile | null) => {
+        if (active && pJson) setPhysicsBank(pJson);
+      })
+      .catch(() => {});
 
     fetch('/data/questions.json')
       .then((res) => res.json())
@@ -146,6 +371,15 @@ export default function Home() {
     return () => {
       active = false;
     };
+  }, []);
+
+  const removeResolvedMistakeById = useCallback((id: string) => {
+    setMistakes((prev) => {
+      const exists = prev.some((m) => m.id === id);
+      if (!exists) return prev;
+      setStatusBanner('Answered correctly — removed from Mistakes automatically.');
+      return prev.filter((m) => m.id !== id);
+    });
   }, []);
 
   const handleToggleMute = () => {
@@ -197,6 +431,110 @@ export default function Home() {
     },
     []
   );
+
+  const handleChemistryAttempt = useCallback(
+    (chapter: string, qType: QuestionType, ok: boolean) => {
+      handleRecordAttempt(chapter, qType, ok);
+      if (ok && activeQuiz) {
+        const match = activeQuiz.questions.find(
+          (q) => (q.sourceLabel || 'Chemistry') === chapter && (q.type || qType) === qType
+        );
+        if (match) {
+          removeResolvedMistakeById(getQuestionKey(match, qType));
+        }
+      }
+    },
+    [activeQuiz, handleRecordAttempt, removeResolvedMistakeById]
+  );
+
+  const handlePhysicsAttemptResult = useCallback(
+    (item: UnifiedPhysicsQuestion, userAnswerText: string, isCorrect: boolean) => {
+      const mistakeId = `PHY::${item.id}`;
+      const mappedType: QuestionType =
+        item.qType === 'TRUE_FALSE'
+          ? 'TRUE_OR_FALSE'
+          : item.qType === 'CHOOSE'
+          ? 'MULTIPLE_CHOICE'
+          : 'FILL_IN_THE_BLANKS';
+
+      if (isCorrect) {
+        removeResolvedMistakeById(mistakeId);
+        return;
+      }
+
+      const instantNote = buildInstantNote({
+        subject: 'Physics',
+        question: item.question,
+        correctAnswer: String(item.answerText || item.answer),
+        userAnswer: userAnswerText,
+        isCorrect: false,
+        existingNote: item.note,
+      });
+
+      setMistakes((prev) => {
+        const existing = prev.find((m) => m.id === mistakeId);
+        if (existing) {
+          return prev.map((m) =>
+            m.id === mistakeId
+              ? {
+                  ...m,
+                  userAnswer: userAnswerText,
+                  wrongCount: m.wrongCount + 1,
+                  updatedAt: new Date().toISOString(),
+                }
+              : m
+          );
+        }
+        const parsedNum = String(Number(String(item.id).replace(/\D+/g, '')) || 1);
+        const qObj: BaseQuestion = {
+          number: parsedNum,
+          type: mappedType,
+          sourceLabel: `Physics • ${item.chapterLabel} • ${instantNote.replaceAll('**', '')}`,
+          question: item.question,
+          answer: String(item.answerText || item.answer),
+        };
+        return [
+          {
+            id: mistakeId,
+            chapter: `Physics • ${item.chapterLabel}`,
+            type: mappedType,
+            question: qObj,
+            userAnswer: userAnswerText,
+            wrongCount: 1,
+            updatedAt: new Date().toISOString(),
+          },
+          ...prev,
+        ];
+      });
+    },
+    [removeResolvedMistakeById]
+  );
+
+  const handleEnableOutOfAppNoti = async () => {
+    const perm = await requestOutOfAppNotificationPermission();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const updated: AutoAlarmConfig = {
+      ...loadAndAutoSetAlarm(todayStr),
+      enabled: true,
+      outOfAppAlerts: perm === 'granted',
+    };
+    saveAlarmConfig(updated);
+    setAlarmConfig(updated);
+
+    if (perm === 'granted') {
+      await sendRealtimeOutOfAppNotification(
+        'TTPT-Study Auto Alarm Active',
+        `Auto-scheduled at ${String(updated.hour).padStart(2, '0')}:${String(
+          updated.minute
+        ).padStart(2, '0')} daily for Chemistry & Physics.`
+      );
+      setStatusBanner('Auto alarm set & out-of-app realtime notification enabled.');
+    } else {
+      setStatusBanner(
+        'Auto alarm saved in localStorage. Allow browser notifications for out-of-app alerts.'
+      );
+    }
+  };
 
   const formatType = (t: string) =>
     t.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
@@ -318,7 +656,23 @@ export default function Home() {
       }`,
       type: filterType === 'ALL' ? 'MIXED' : filterType,
       instruction:
-        'Randomized practice questions. Missed or skipped items return in spaced retry.',
+        'Randomized Chemistry questions. Answering a saved mistake correctly removes it automatically.',
+      questions: picked,
+    });
+  };
+
+  const startPhysicsRandomDrill = (count: number) => {
+    if (!physicsBank) return;
+    const pool: UnifiedPhysicsQuestion[] = [];
+    (physicsBank.by_chapter || []).forEach((ch) => {
+      pool.push(...extractChapterQuestions(ch, physicsQType));
+    });
+    const picked = shuffleList(pool).slice(0, Math.min(count, pool.length));
+    if (picked.length === 0) return;
+
+    setActivePhysicsQuiz({
+      title: 'Random Physics Mix',
+      subtitle: `${picked.length} Questions • 1-Mark`,
       questions: picked,
     });
   };
@@ -331,22 +685,59 @@ export default function Home() {
       sourceLabel: m.chapter,
     }));
     setActiveQuiz({
-      title: 'Mistake Review Drill',
-      subtitle: `${qs.length} Saved Mistakes`,
+      title: 'Mistake Recovery Drill',
+      subtitle: `${qs.length} Saved Mistakes • Auto-Clear on Correct`,
       type: 'MIXED',
-      instruction: 'Re-practice questions you previously missed.',
+      instruction:
+        'Answer saved mistakes correctly to automatically remove them from your mistake list.',
       questions: qs,
     });
   };
+
+  const filteredPhysicsChapters = useMemo(() => {
+    if (!physicsBank?.by_chapter) return [];
+    const q = searchQuery.trim().toLowerCase();
+    return physicsBank.by_chapter.filter((ch) => {
+      if (!q) return true;
+      return (
+        String(ch.chapter).includes(q) ||
+        `chapter ${ch.chapter}`.includes(q) ||
+        ch.title.toLowerCase().includes(q)
+      );
+    });
+  }, [physicsBank, searchQuery]);
+
+  const filteredPhysicsYears = useMemo(() => {
+    if (!physicsBank?.old_questions_by_year) return [];
+    const q = searchQuery.trim().toLowerCase();
+    return physicsBank.old_questions_by_year.filter((paper) => {
+      if (!q) return true;
+      return String(paper.year).includes(q) || paper.paper_name.toLowerCase().includes(q);
+    });
+  }, [physicsBank, searchQuery]);
 
   if (!data) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center px-4">
         <div className="ios-glass px-6 py-4 rounded-full">
           <p className="text-sm font-medium text-[var(--ios-text-secondary)]">
-            Loading Chemistry Bank...
+            Loading Study Bank...
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (activePhysicsQuiz) {
+    return (
+      <div className="min-h-screen w-full">
+        <PhysicsOneMarkQuiz
+          title={activePhysicsQuiz.title}
+          subtitle={activePhysicsQuiz.subtitle}
+          questions={activePhysicsQuiz.questions}
+          onBack={() => setActivePhysicsQuiz(null)}
+          onAttemptResult={handlePhysicsAttemptResult}
+        />
       </div>
     );
   }
@@ -362,7 +753,7 @@ export default function Home() {
           questions={activeQuiz.questions}
           onBack={() => setActiveQuiz(null)}
           onRecordMistake={handleRecordMistake}
-          onRecordAttempt={handleRecordAttempt}
+          onRecordAttempt={handleChemistryAttempt}
           bookmarkedIds={bookmarks}
           onToggleBookmark={handleToggleBookmark}
           muted={muted}
@@ -373,6 +764,27 @@ export default function Home() {
     );
   }
 
+  const totalChemQuestions = data.chapters.reduce(
+    (sum, ch) =>
+      sum +
+      (ch.question_sets || []).reduce((sAcc, qs) => sAcc + qs.questions.length, 0) +
+      (ch.sections || []).reduce(
+        (secAcc, sec) =>
+          secAcc + sec.question_sets.reduce((qAcc, qs) => qAcc + qs.questions.length, 0),
+        0
+      ),
+    0
+  );
+
+  const totalPhyQuestions = (physicsBank?.by_chapter || []).reduce(
+    (sum, ch) => sum + extractChapterQuestions(ch, 'ALL').length,
+    0
+  );
+
+  const formattedAutoAlarm = `${String(alarmConfig.hour).padStart(2, '0')}:${String(
+    alarmConfig.minute
+  ).padStart(2, '0')}`;
+
   return (
     <div className="min-h-screen w-full flex flex-col">
       {examModalOpen && (
@@ -382,6 +794,8 @@ export default function Home() {
           onStartExam={({ title, questions, durationMinutes, lockAfterSubmit }) => {
             setExamModalOpen(false);
             setActiveTab('home');
+            setTab('chapters');
+            setSubjectWorkspace('chemistry');
             setActiveQuiz({
               title,
               subtitle: `${questions.length} Questions • Timed`,
@@ -405,7 +819,7 @@ export default function Home() {
                 TTPT-Study
               </h1>
               <span className="text-[10px] font-medium tracking-wider uppercase text-[var(--ios-text-tertiary)] hidden sm:block mt-0.5 leading-none">
-                Grade 12 Chemistry
+                Grade 12 | 1 Mark Questions
               </span>
             </div>
           </div>
@@ -413,550 +827,699 @@ export default function Home() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setExamPopupOpen(true)}
-              className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold"
+              onClick={() => void handleEnableOutOfAppNoti()}
+              title={`Auto Alarm: ${formattedAutoAlarm} daily`}
+              className="liquid-glass-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold"
             >
-              <Calendar className="w-3.5 h-3.5 text-[var(--ios-accent)] shrink-0" />
-              <span className="hidden sm:inline">Mar 10–16</span>
-              <span className="sm:hidden">Dates</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setExamModalOpen(true)}
-              className="liquid-glass-active inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold"
-            >
-              <GraduationCap className="w-3.5 h-3.5 shrink-0" />
-              <span>Exam</span>
+              <Bell className="w-3.5 h-3.5 text-[var(--ios-accent)]" />
+              <span className="hidden md:inline">Auto Alarm {formattedAutoAlarm}</span>
             </button>
 
             <button
               type="button"
               onClick={handleToggleMute}
-              aria-label="Toggle sound feedback"
-              className="liquid-glass-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center"
+              aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
+              title={muted ? 'Sound Muted' : 'Sound On'}
+              className="w-9 h-9 rounded-full ios-glass flex items-center justify-center text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)] transition"
             >
-              {muted ? (
-                <VolumeX className="w-4 h-4 text-[var(--ios-text-tertiary)]" />
-              ) : (
-                <Volume2 className="w-4 h-4 text-[var(--ios-accent)]" />
-              )}
+              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
 
             <button
               type="button"
-              onClick={() => setIsDark((prev) => !prev)}
-              aria-label="Toggle color mode"
-              className="liquid-glass-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center"
+              onClick={() => setExamModalOpen(true)}
+              className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold"
             >
-              {isDark ? (
-                <Sun className="w-4 h-4 text-[#FFD60A]" />
-              ) : (
-                <Moon className="w-4 h-4 text-[var(--ios-accent)]" />
-              )}
+              <GraduationCap className="w-4 h-4" />
+              <span className="hidden sm:inline">Exam Mode</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsDark((d) => !d)}
+              aria-label="Toggle color scheme"
+              className="w-9 h-9 rounded-full ios-glass flex items-center justify-center text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)] transition"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
           </div>
         </div>
       </header>
 
-      {examPopupOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setExamPopupOpen(false)}
-        >
-          <div className="w-full max-w-xl" onClick={(e) => e.stopPropagation()}>
-            <ExamCountdownModule variant="modal" onClose={() => setExamPopupOpen(false)} />
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-32 space-y-4">
+        {statusBanner && (
+          <div className="ios-surface px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-medium ios-animate-in">
+            <span>{statusBanner}</span>
+            <button
+              type="button"
+              onClick={() => setStatusBanner(null)}
+              className="text-[var(--ios-text-tertiary)] hover:text-[var(--ios-text)]"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
-        </div>
-      )}
+        )}
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-36 ios-animate-in">
         {activeTab === 'exam' ? (
-          <ExamCountdownModule variant="page" />
+          <div className="space-y-4 ios-animate-in">
+            <div className="flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => setActiveTab('home')}
+                className="liquid-glass-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Home</span>
+              </button>
+            </div>
+            <ExamCountdownModule />
+          </div>
         ) : (
           <>
-            {!selectedChapter && tab !== 'mistakes' && (
-              <div className="space-y-3.5 mb-6 sm:mb-8">
-                <div className="relative flex items-center">
-                  <Search className="w-4 h-4 text-[var(--ios-text-tertiary)] absolute left-4 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={
-                      tab === 'chapters'
-                        ? 'Search chapters or topics...'
-                        : 'Search chemistry terms or definitions...'
-                    }
-                    className="w-full pl-11 pr-10 py-3 rounded-2xl ios-surface text-sm text-[var(--ios-text)] placeholder-[var(--ios-text-tertiary)] focus:outline-none focus:border-[var(--ios-accent)] transition"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      aria-label="Clear search"
-                      className="liquid-glass-btn absolute right-2.5 p-1.5 rounded-full text-[var(--ios-text-tertiary)] hover:text-[var(--ios-text)]"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+            {tab === 'chapters' && subjectWorkspace === 'hub' && (
+              <div className="space-y-5 ios-animate-in">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+                      Choose Subject
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)]">
+                      Select a subject border to enter its dedicated workspace. Auto Alarm set for{' '}
+                      <strong>{formattedAutoAlarm}</strong> daily.
+                    </p>
+                  </div>
                 </div>
 
-                {tab === 'chapters' && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <WaterTabBar
-                      ariaLabel="Question type filter"
-                      paddingPx={3}
-                      groupClassName="ios-glass rounded-full p-1 overflow-x-auto no-scrollbar max-w-full"
-                      innerClassName="flex items-center gap-1 w-max"
-                      items={FILTER_OPTIONS.map((opt) => ({
-                        id: opt.id,
-                        label: opt.label,
-                        active: filterType === opt.id,
-                        onSelect: () => setFilterType(opt.id),
-                        className:
-                          'px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
-                      }))}
-                    />
-
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ios-text-tertiary)]">
-                        <Shuffle className="w-3.5 h-3.5 text-[var(--ios-accent)]" />
-                        Random Mix:
-                      </span>
-                      {[10, 20, 30].map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          onClick={() => startRandomDrill(n)}
-                          className="liquid-glass-btn px-3.5 py-1 rounded-full text-xs font-semibold"
-                        >
-                          {n}Q
-                        </button>
-                      ))}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubjectWorkspace('chemistry');
+                      setSelectedChapter(null);
+                    }}
+                    className="w-full text-left rounded-3xl border-2 border-[var(--ios-accent)]/70 bg-[var(--ios-surface)] hover:border-[var(--ios-accent)] p-6 sm:p-7 transition flex flex-col justify-between gap-5 shadow-sm"
+                  >
+                    <div className="space-y-3">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
+                        <FlaskConical className="w-4 h-4" />
+                        <span>CHEMISTRY</span>
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-bold">Grade 12 Chemistry</h3>
+                      <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] leading-relaxed">
+                        Chapters, MCQ, Fill in the Blanks, True/False, Instant Bold Reason Notes,
+                        Flashcards &amp; Mistake Auto-Clear.
+                      </p>
                     </div>
-                  </div>
-                )}
 
-                {tab === 'terms' && (
-                  <div className="flex items-center justify-between gap-2">
-                    <WaterTabBar
-                      ariaLabel="Terms view mode"
-                      paddingPx={4}
-                      groupClassName="inline-flex items-center p-1 rounded-full ios-glass"
-                      innerClassName="flex items-center gap-1"
-                      items={[
-                        {
-                          id: 'flashcards',
-                          active: termsView === 'flashcards',
-                          onSelect: () => setTermsView('flashcards'),
-                          className:
-                            'inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
-                          label: (
-                            <>
-                              <CreditCard className="w-3.5 h-3.5" />
-                              <span>Flashcards</span>
-                            </>
-                          ),
-                        },
-                        {
-                          id: 'list',
-                          active: termsView === 'list',
-                          onSelect: () => setTermsView('list'),
-                          className:
-                            'inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
-                          label: (
-                            <>
-                              <BookOpen className="w-3.5 h-3.5" />
-                              <span>List</span>
-                            </>
-                          ),
-                        },
-                      ]}
+                    <div className="flex items-center justify-between pt-3 border-t border-[var(--ios-hairline)] text-xs font-semibold">
+                      <span>
+                        {data.chapters.length} Chapters • {totalChemQuestions} Questions
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[var(--ios-accent)]">
+                        Enter Chemistry <ChevronRight className="w-4 h-4" />
+                      </span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubjectWorkspace('physics');
+                      setSelectedChapter(null);
+                    }}
+                    className="w-full text-left rounded-3xl border-2 border-[var(--ios-accent)]/70 bg-[var(--ios-surface)] hover:border-[var(--ios-accent)] p-6 sm:p-7 transition flex flex-col justify-between gap-5 shadow-sm"
+                  >
+                    <div className="space-y-3">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
+                        <Atom className="w-4 h-4" />
+                        <span>PHYSICS</span>
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-bold">Grade 12 Physics</h3>
+                      <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] leading-relaxed">
+                        Chapters (Ch 1–13), Past Papers (2024–2026), True/False, Choose, Fill in
+                        the Blank, Instant Bold Reason Notes &amp; Mistake Auto-Clear.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-[var(--ios-hairline)] text-xs font-semibold">
+                      <span>
+                        {(physicsBank?.by_chapter || []).length} Chapters • {totalPhyQuestions}{' '}
+                        Questions
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[var(--ios-accent)]">
+                        Enter Physics <ChevronRight className="w-4 h-4" />
+                      </span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {tab === 'chapters' && subjectWorkspace === 'chemistry' && !selectedChapter && (
+              <div className="space-y-5 ios-animate-in">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => setSubjectWorkspace('hub')}
+                    className="liquid-glass-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Chemistry &amp; Physics Home</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => startRandomDrill(15)}
+                    className="liquid-glass-active inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold"
+                  >
+                    <Shuffle className="w-4 h-4" />
+                    <span>Chemistry Drill (15)</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-[var(--ios-text-tertiary)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search Chemistry chapters or topics..."
+                      className="w-full pl-10 pr-10 py-2.5 rounded-full ios-surface text-xs sm:text-sm focus:outline-none"
                     />
-                    <span className="text-xs text-[var(--ios-text-tertiary)]">
-                      {allFlattenedTerms.length} terms
-                    </span>
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        aria-label="Clear search"
+                        className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--ios-text-tertiary)] hover:text-[var(--ios-text)] absolute right-2 top-1/2 -translate-y-1/2"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
-                )}
+
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    {FILTER_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setFilterType(opt.id)}
+                        className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                          filterType === opt.id
+                            ? 'liquid-glass-active'
+                            : 'liquid-glass-btn text-[var(--ios-text-secondary)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-2 border-[var(--ios-accent)]/40 rounded-3xl p-4 sm:p-5 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <FlaskConical className="w-5 h-5 text-[var(--ios-accent)]" />
+                    <h2 className="text-lg sm:text-xl font-bold">Chemistry Chapters</h2>
+                  </div>
+
+                  {filteredChapters.length === 0 ? (
+                    <div className="ios-surface p-6 text-center text-sm text-[var(--ios-text-secondary)]">
+                      No Chemistry chapters match your current filter or search.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                      {filteredChapters.map((ch) => {
+                        const sets = getAllSetsForChapter(ch);
+                        const totalQuestions = sets.reduce(
+                          (acc, qs) => acc + qs.questions.length,
+                          0
+                        );
+                        return (
+                          <button
+                            key={ch.chapter}
+                            type="button"
+                            onClick={() => setSelectedChapter(ch)}
+                            className="w-full ios-surface ios-surface-interactive p-5 text-left flex items-center justify-between gap-4"
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
+                                {ch.chapter}
+                              </span>
+                              <h3 className="text-base font-semibold truncate">{ch.title}</h3>
+                              <p className="text-xs text-[var(--ios-text-secondary)]">
+                                {sets.length} Question Sets • {totalQuestions} Questions
+                              </p>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-[var(--ios-text-tertiary)] shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
-            {tab === 'chapters' && !selectedChapter && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-                {filteredChapters.map((ch, idx) => {
-                  const visibleSets = getAllSetsForChapter(ch);
-                  const questionCount = visibleSets.reduce((acc, qs) => acc + qs.questions.length, 0);
+            {tab === 'chapters' && subjectWorkspace === 'physics' && (
+              <div className="space-y-5 ios-animate-in">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => setSubjectWorkspace('hub')}
+                    className="liquid-glass-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Chemistry &amp; Physics Home</span>
+                  </button>
 
-                  return (
+                  <button
+                    type="button"
+                    onClick={() => startPhysicsRandomDrill(15)}
+                    className="liquid-glass-active inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold"
+                  >
+                    <Shuffle className="w-4 h-4" />
+                    <span>Physics Drill (15)</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-[var(--ios-text-tertiary)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search Physics chapters or past papers..."
+                      className="w-full pl-10 pr-10 py-2.5 rounded-full ios-surface text-xs sm:text-sm focus:outline-none"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        aria-label="Clear search"
+                        className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--ios-text-tertiary)] hover:text-[var(--ios-text)] absolute right-2 top-1/2 -translate-y-1/2"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
                     <button
-                      key={idx}
                       type="button"
-                      onClick={() => setSelectedChapter(ch)}
-                      className="w-full ios-surface ios-surface-interactive p-5 sm:p-6 text-left flex items-center justify-between gap-4 group"
+                      onClick={() => setPhysicsSourceMode('chapters')}
+                      className={`px-3.5 py-2 rounded-full text-xs font-semibold transition ${
+                        physicsSourceMode === 'chapters' ? 'liquid-glass-active' : 'liquid-glass-btn'
+                      }`}
                     >
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
-                            {ch.chapter}
-                          </span>
-                          {ch.pages && (
-                            <span className="text-[11px] text-[var(--ios-text-tertiary)]">
-                              p.{ch.pages}
-                            </span>
-                          )}
-                        </div>
-                        <h2 className="text-base sm:text-lg font-semibold leading-snug pt-0.5">
-                          {ch.title}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)]">
-                          {visibleSets.length} {visibleSets.length === 1 ? 'set' : 'sets'} •{' '}
-                          {questionCount} questions
-                        </p>
-                      </div>
-
-                      <div className="w-9 h-9 rounded-full bg-[var(--ios-bg)] border border-[var(--ios-hairline)] flex items-center justify-center shrink-0 group-hover:border-[var(--ios-accent)] transition">
-                        <ChevronRight className="w-4 h-4 text-[var(--ios-text-tertiary)] group-hover:text-[var(--ios-accent)] group-hover:translate-x-0.5 transition" />
-                      </div>
+                      By Chapter (Ch 1–13)
                     </button>
-                  );
-                })}
+                    <button
+                      type="button"
+                      onClick={() => setPhysicsSourceMode('years')}
+                      className={`px-3.5 py-2 rounded-full text-xs font-semibold transition ${
+                        physicsSourceMode === 'years' ? 'liquid-glass-active' : 'liquid-glass-btn'
+                      }`}
+                    >
+                      Past Papers (2024–2026)
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                  {(
+                    [
+                      { id: 'ALL', label: 'All Types' },
+                      { id: 'TRUE_FALSE', label: 'True / False' },
+                      { id: 'CHOOSE', label: 'Choose' },
+                      { id: 'FILL_IN_THE_BLANK', label: 'Fill in the Blank' },
+                    ] as { id: PhysicsQType; label: string }[]
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setPhysicsQType(opt.id)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                        physicsQType === opt.id
+                          ? 'liquid-glass-active'
+                          : 'liquid-glass-btn text-[var(--ios-text-secondary)]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="border-2 border-[var(--ios-accent)]/40 rounded-3xl p-4 sm:p-5 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Atom className="w-5 h-5 text-[var(--ios-accent)]" />
+                    <h2 className="text-lg sm:text-xl font-bold flex items-center gap-1.5">
+                      <span>Physics</span>
+                      <Sparkles className="w-4 h-4 text-[var(--ios-accent)]" />
+                    </h2>
+                  </div>
+
+                  {!physicsBank ? (
+                    <div className="ios-surface p-6 text-center text-sm text-[var(--ios-text-secondary)]">
+                      Could not find public/data/physics.json. Please place your Physics JSON file
+                      at public/data/physics.json.
+                    </div>
+                  ) : physicsSourceMode === 'chapters' ? (
+                    filteredPhysicsChapters.length === 0 ? (
+                      <div className="ios-surface p-6 text-center text-sm text-[var(--ios-text-secondary)]">
+                        No Physics chapters match your search.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                        {filteredPhysicsChapters.map((ch) => {
+                          const qs = extractChapterQuestions(ch, physicsQType);
+                          return (
+                            <button
+                              key={ch.chapter}
+                              type="button"
+                              onClick={() =>
+                                setActivePhysicsQuiz({
+                                  title: `Chapter ${ch.chapter}: ${ch.title}`,
+                                  subtitle: `${qs.length} Questions • Physics`,
+                                  questions: qs,
+                                })
+                              }
+                              className="w-full ios-surface ios-surface-interactive p-5 text-left flex items-center justify-between gap-4"
+                            >
+                              <div className="min-w-0 space-y-1">
+                                <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
+                                  Chapter {ch.chapter}
+                                </span>
+                                <h3 className="text-base font-semibold truncate">{ch.title}</h3>
+                                <p className="text-xs text-[var(--ios-text-secondary)]">
+                                  {qs.length} questions • TF: {(ch.true_false || []).length} •
+                                  Choose: {(ch.choose || []).length} • FIB:{' '}
+                                  {(ch.fill_in_the_blank || []).length}
+                                </p>
+                              </div>
+                              <ChevronRight className="w-4 h-4 text-[var(--ios-text-tertiary)] shrink-0" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )
+                  ) : filteredPhysicsYears.length === 0 ? (
+                    <div className="ios-surface p-6 text-center text-sm text-[var(--ios-text-secondary)]">
+                      No Physics past papers match your search.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                      {filteredPhysicsYears.map((paper, idx) => {
+                        const qs = extractYearPaperQuestions(paper, physicsQType);
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() =>
+                              setActivePhysicsQuiz({
+                                title: paper.paper_name,
+                                subtitle: `${qs.length} Questions • ${paper.year}`,
+                                questions: qs,
+                              })
+                            }
+                            className="w-full ios-surface ios-surface-interactive p-5 text-left flex items-center justify-between gap-4"
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
+                                Year {paper.year}
+                              </span>
+                              <h3 className="text-base font-semibold">{paper.paper_name}</h3>
+                              <p className="text-xs text-[var(--ios-text-secondary)]">
+                                {qs.length} questions
+                              </p>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-[var(--ios-text-tertiary)] shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
-            {tab === 'chapters' && selectedChapter && (
-              <div className="space-y-6 ios-animate-in">
+            {tab === 'chapters' && subjectWorkspace === 'chemistry' && selectedChapter && (
+              <div className="space-y-4 ios-animate-in">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <button
                     type="button"
                     onClick={() => setSelectedChapter(null)}
-                    className="liquid-glass-btn inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-[var(--ios-accent)]"
+                    className="liquid-glass-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold"
                   >
                     <ArrowLeft className="w-4 h-4" />
-                    All Chapters
+                    <span>Chemistry Chapters</span>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => startRandomDrill(15, [selectedChapter])}
+                    onClick={() => startRandomDrill(10, [selectedChapter])}
                     className="liquid-glass-active inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold"
                   >
-                    <Shuffle className="w-3.5 h-3.5" />
-                    Random 15Q Drill
+                    <Shuffle className="w-4 h-4" />
+                    <span>Chapter Drill (10)</span>
                   </button>
                 </div>
 
-                <div className="ios-surface p-5 sm:p-7">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] mb-2">
-                    {selectedChapter.chapter}
+                <div className="ios-surface p-5 sm:p-6 space-y-2">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
+                    Chemistry • {selectedChapter.chapter}
                   </span>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
-                    {selectedChapter.title}
-                  </h2>
+                  <h2 className="text-xl sm:text-2xl font-bold">{selectedChapter.title}</h2>
                   {selectedChapter.introduction && (
-                    <p className="text-sm text-[var(--ios-text-secondary)] mt-3 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] leading-relaxed">
                       {selectedChapter.introduction}
                     </p>
                   )}
                 </div>
 
-                {selectedChapter.question_sets && selectedChapter.question_sets.length > 0 && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {selectedChapter.question_sets.map((qs, idx) => (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                  {getAllSetsForChapter(selectedChapter).map((qs, idx) => {
+                    const setMeta = qs as QuestionSet & { id?: string; title?: string };
+                    const setLabel = setMeta.title || formatType(qs.type);
+                    return (
                       <button
-                        key={idx}
+                        key={setMeta.id || `${qs.type}-${idx}`}
                         type="button"
                         onClick={() =>
                           setActiveQuiz({
-                            title: selectedChapter.chapter,
-                            subtitle: formatType(qs.type),
+                            title: setLabel,
+                            subtitle: `${selectedChapter.chapter} • ${qs.questions.length} Questions`,
                             type: qs.type,
                             instruction: qs.instruction,
                             questions: qs.questions.map((q) => ({
                               ...q,
+                              type: qs.type,
                               sourceLabel: selectedChapter.chapter,
                             })),
                           })
                         }
-                        className="w-full ios-surface ios-surface-interactive p-4 sm:p-5 text-left flex items-center justify-between gap-3"
+                        className="w-full ios-surface ios-surface-interactive p-5 text-left flex items-center justify-between gap-4"
                       >
-                        <div>
-                          <p className="text-sm sm:text-base font-semibold">
-                            {formatType(qs.type)} {qs.set ? `(Set ${qs.set})` : ''}
-                          </p>
-                          <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
-                            {qs.questions.length} questions
+                        <div className="min-w-0 space-y-1">
+                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]">
+                            {formatType(qs.type)}
+                          </span>
+                          <h3 className="text-base font-semibold truncate">{setLabel}</h3>
+                          <p className="text-xs text-[var(--ios-text-secondary)]">
+                            {qs.questions.length} Questions
                           </p>
                         </div>
-                        <div className="w-9 h-9 rounded-full bg-[var(--ios-accent-soft)] flex items-center justify-center shrink-0">
-                          <ListChecks className="w-4 h-4 text-[var(--ios-accent)]" />
-                        </div>
+                        <ChevronRight className="w-4 h-4 text-[var(--ios-text-tertiary)] shrink-0" />
                       </button>
-                    ))}
-                  </div>
-                )}
-
-                {selectedChapter.sections && selectedChapter.sections.length > 0 && (
-                  <div className="space-y-6">
-                    {selectedChapter.sections.map((sec, sIdx) => (
-                      <div key={sIdx} className="space-y-3">
-                        <div className="px-1">
-                          <p className="text-xs font-semibold text-[var(--ios-text-tertiary)] uppercase tracking-wider">
-                            {sec.section}
-                          </p>
-                          <h3 className="text-sm sm:text-base font-semibold">{sec.title}</h3>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                          {sec.question_sets.map((qs, qIdx) => (
-                            <button
-                              key={qIdx}
-                              type="button"
-                              onClick={() =>
-                                setActiveQuiz({
-                                  title: `${selectedChapter.chapter} • ${sec.section}`,
-                                  subtitle: formatType(qs.type),
-                                  type: qs.type,
-                                  instruction: qs.instruction,
-                                  questions: qs.questions.map((q) => ({
-                                    ...q,
-                                    sourceLabel: selectedChapter.chapter,
-                                  })),
-                                })
-                              }
-                              className="w-full ios-surface ios-surface-interactive p-4 sm:p-5 text-left flex items-center justify-between gap-3"
-                            >
-                              <div>
-                                <p className="text-sm sm:text-base font-semibold">
-                                  {formatType(qs.type)}
-                                </p>
-                                <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
-                                  {qs.questions.length} questions
-                                </p>
-                              </div>
-                              <div className="w-9 h-9 rounded-full bg-[var(--ios-accent-soft)] flex items-center justify-center shrink-0">
-                                <ListChecks className="w-4 h-4 text-[var(--ios-accent)]" />
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                    );
+                  })}
+                </div>
               </div>
             )}
 
             {tab === 'terms' && termsView === 'flashcards' && (
-              <FlashcardDeck terms={allFlattenedTerms} />
+              <div className="space-y-4 ios-animate-in">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-lg sm:text-xl font-bold">Key Terms Flashcards</h2>
+                  <button
+                    type="button"
+                    onClick={() => setTermsView('list')}
+                    className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold"
+                  >
+                    <ListChecks className="w-4 h-4" />
+                    <span>List View</span>
+                  </button>
+                </div>
+                <FlashcardDeck terms={allFlattenedTerms} />
+              </div>
             )}
 
             {tab === 'terms' && termsView === 'list' && (
-              <div className="space-y-7 ios-animate-in">
-                {filteredTermGroups.map(({ chapter: ch, terms }, idx) => (
-                  <div key={idx} className="space-y-3">
-                    <div className="flex items-center justify-between px-1">
-                      <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
-                        {ch.chapter} — {ch.title}
-                      </h2>
-                      <span className="text-[11px] font-medium text-[var(--ios-text-tertiary)]">
-                        {terms.length}
-                      </span>
+              <div className="space-y-4 ios-animate-in">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-lg sm:text-xl font-bold">Key Terms Glossary</h2>
+                  <button
+                    type="button"
+                    onClick={() => setTermsView('flashcards')}
+                    className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>Flashcards</span>
+                  </button>
+                </div>
+                <div className="space-y-4">
+                  {filteredTermGroups.map(({ chapter, terms }) => (
+                    <div key={chapter.chapter} className="ios-surface p-5 space-y-3">
+                      <h3 className="text-sm font-bold text-[var(--ios-accent)]">
+                        {chapter.chapter}: {chapter.title}
+                      </h3>
+                      <div className="divide-y divide-[var(--ios-hairline)]">
+                        {([...(terms || []), ...physics2Terms]).map((kt, i) => (
+                          <div key={i} className="py-2.5 space-y-1">
+                            <p className="text-sm font-semibold">{kt.term}</p>
+                            <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)]">
+                              {kt.definition}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {terms.map((kt, kIdx) => (
-                        <div key={kIdx} className="ios-surface p-4 sm:p-5">
-                          <p className="text-sm sm:text-base font-semibold text-[var(--ios-text)]">
-                            {kt.term}
-                          </p>
-                          <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-1.5 leading-relaxed">
-                            {kt.definition}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             )}
 
             {tab === 'mistakes' && (
-              <div className="space-y-5 ios-animate-in">
-                <WaterTabBar
-                  ariaLabel="Review sections"
-                  paddingPx={4}
-                  groupClassName="inline-flex items-center p-1 rounded-full ios-glass max-w-full overflow-x-auto no-scrollbar"
-                  innerClassName="flex items-center gap-1 w-max"
-                  items={[
-                    {
-                      id: 'mistakes',
-                      active: mistakesSubView === 'mistakes',
-                      onSelect: () => setMistakesSubView('mistakes'),
-                      className:
-                        'px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
-                      label: `Mistakes (${mistakes.length})`,
-                    },
-                    {
-                      id: 'bookmarks',
-                      active: mistakesSubView === 'bookmarks',
-                      onSelect: () => setMistakesSubView('bookmarks'),
-                      className:
-                        'inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
-                      label: (
-                        <>
-                          <Star className="w-3.5 h-3.5" />
-                          <span>Saved (${bookmarkedQuestions.length})</span>
-                        </>
-                      ),
-                    },
-                    {
-                      id: 'mastery',
-                      active: mistakesSubView === 'mastery',
-                      onSelect: () => setMistakesSubView('mastery'),
-                      className:
-                        'inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
-                      label: (
-                        <>
-                          <BarChart3 className="w-3.5 h-3.5" />
-                          <span>Mastery</span>
-                        </>
-                      ),
-                    },
-                  ]}
-                />
+              <div className="space-y-4 ios-animate-in">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setMistakesSubView('mistakes')}
+                      className={`px-3.5 py-2 rounded-full text-xs font-semibold ${
+                        mistakesSubView === 'mistakes' ? 'liquid-glass-active' : 'liquid-glass-btn'
+                      }`}
+                    >
+                      Mistakes ({mistakes.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMistakesSubView('bookmarks')}
+                      className={`px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 ${
+                        mistakesSubView === 'bookmarks'
+                          ? 'liquid-glass-active'
+                          : 'liquid-glass-btn'
+                      }`}
+                    >
+                      <Star className="w-3.5 h-3.5" />
+                      <span>Bookmarks ({bookmarks.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMistakesSubView('mastery')}
+                      className={`px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 ${
+                        mistakesSubView === 'mastery'
+                          ? 'liquid-glass-active'
+                          : 'liquid-glass-btn'
+                      }`}
+                    >
+                      <BarChart3 className="w-3.5 h-3.5" />
+                      <span>Mastery</span>
+                    </button>
+                  </div>
+
+                  {mistakesSubView === 'mistakes' && mistakes.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={startMistakeDrill}
+                        className="liquid-glass-active px-4 py-2 rounded-full text-xs font-semibold"
+                      >
+                        Practice Mistakes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMistakes([])}
+                        className="liquid-glass-btn px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Clear</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
 
                 {mistakesSubView === 'mistakes' && (
-                  <>
-                    <div className="ios-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
-                        <h2 className="text-lg sm:text-xl font-bold">Mistake Bank</h2>
-                        <p className="text-xs sm:text-sm text-[var(--ios-text-secondary)] mt-0.5">
-                          {mistakes.length} saved questions from missed attempts
-                        </p>
-                      </div>
-                      {mistakes.length > 0 && (
-                        <div className="flex items-center gap-2.5">
-                          <button
-                            type="button"
-                            onClick={startMistakeDrill}
-                            className="liquid-glass-active inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold"
-                          >
-                            <Shuffle className="w-4 h-4" />
-                            Practice All
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setMistakes([])}
-                            className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-[var(--ios-text-secondary)] hover:text-[#FF3B30]"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                            Clear
-                          </button>
-                        </div>
-                      )}
-                    </div>
-
+                  <div className="space-y-3">
                     {mistakes.length === 0 ? (
-                      <div className="ios-surface p-8 text-center">
-                        <p className="text-sm text-[var(--ios-text-secondary)]">
-                          No mistakes recorded yet.
-                        </p>
+                      <div className="ios-surface p-6 text-center text-sm text-[var(--ios-text-secondary)]">
+                        No active mistakes. Any missed question is saved in localStorage and
+                        automatically deleted once answered correctly.
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                        {mistakes.map((m) => (
-                          <div key={m.id} className="ios-surface p-4 sm:p-5 space-y-2">
-                            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-text-tertiary)]">
-                              <span>{m.chapter}</span>
-                              <span>Missed {m.wrongCount}x</span>
-                            </div>
-                            <p className="text-sm font-semibold leading-snug">{m.question.question}</p>
-                            <p className="text-xs text-[#D70015] dark:text-[#FF453A]">
-                              Last answer: {m.userAnswer}
-                            </p>
-                            <p className="text-xs text-[var(--ios-text-secondary)]">
-                              Correct:{' '}
-                              <span className="font-semibold text-[var(--ios-text)]">
-                                {m.question.answer}
-                              </span>
-                            </p>
+                      mistakes.map((m) => (
+                        <div key={m.id} className="ios-surface p-4 sm:p-5 space-y-2">
+                          <div className="flex items-center justify-between text-xs text-[var(--ios-text-tertiary)]">
+                            <span>
+                              {m.chapter} • {formatType(m.type)}
+                            </span>
+                            <span>Missed {m.wrongCount}x</span>
                           </div>
-                        ))}
-                      </div>
+                          <p className="text-sm font-semibold">{m.question.question}</p>
+                          <p className="text-xs text-[#D70015] dark:text-[#FF453A]">
+                            Your answer: <strong>{m.userAnswer}</strong>
+                          </p>
+                          <p className="text-xs font-semibold text-[#248A3D] dark:text-[#30D158]">
+                            Correct answer: <strong>{String(m.question.answer)}</strong>
+                          </p>
+                        </div>
+                      ))
                     )}
-                  </>
+                  </div>
                 )}
 
                 {mistakesSubView === 'bookmarks' && (
-                  <div className="space-y-4">
-                    {bookmarkedQuestions.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setActiveQuiz({
-                            title: 'Bookmarked Questions',
-                            subtitle: `${bookmarkedQuestions.length} Saved`,
-                            type: 'MIXED',
-                            instruction: 'Practice questions you starred for extra revision.',
-                            questions: bookmarkedQuestions,
-                          })
-                        }
-                        className="liquid-glass-active inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold"
-                      >
-                        <Shuffle className="w-4 h-4" />
-                        Practice Saved ({bookmarkedQuestions.length})
-                      </button>
-                    )}
+                  <div className="space-y-3">
                     {bookmarkedQuestions.length === 0 ? (
-                      <div className="ios-surface p-8 text-center">
-                        <p className="text-sm text-[var(--ios-text-secondary)]">
-                          No bookmarked questions yet. Tap Save on any question card during a quiz.
-                        </p>
+                      <div className="ios-surface p-6 text-center text-sm text-[var(--ios-text-secondary)]">
+                        No bookmarked questions yet. Tap the star icon during a quiz to save items.
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                        {bookmarkedQuestions.map((bq, idx) => (
-                          <div key={idx} className="ios-surface p-4 sm:p-5 space-y-2">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-accent)]">
-                              {bq.sourceLabel || 'Chemistry'}
-                            </span>
-                            <p className="text-sm font-semibold">{bq.question}</p>
-                            <p className="text-xs text-[var(--ios-text-secondary)]">
-                              Answer: <span className="font-semibold">{bq.answer}</span>
-                            </p>
-                          </div>
-                        ))}
-                      </div>
+                      bookmarkedQuestions.map((bq, i) => (
+                        <div key={i} className="ios-surface p-4 sm:p-5 space-y-1.5">
+                          <p className="text-xs text-[var(--ios-text-tertiary)]">
+                            {bq.sourceLabel || 'Chemistry'} • {formatType(bq.type || 'MCQ')}
+                          </p>
+                          <p className="text-sm font-semibold">{bq.question}</p>
+                          <p className="text-xs font-semibold text-[var(--ios-accent)]">
+                            Answer: <strong>{String(bq.answer)}</strong>
+                          </p>
+                        </div>
+                      ))
                     )}
                   </div>
                 )}
 
                 {mistakesSubView === 'mastery' && (
-                  <div className="ios-surface divide-y divide-[var(--ios-hairline)] overflow-hidden">
+                  <div className="ios-surface p-5 space-y-3">
                     {masteryRows.length === 0 ? (
-                      <div className="p-8 text-center text-sm text-[var(--ios-text-secondary)]">
-                        Complete quiz questions to see chapter and question-type accuracy here.
-                      </div>
+                      <p className="text-sm text-[var(--ios-text-secondary)] text-center">
+                        Complete quiz questions to track your chapter accuracy.
+                      </p>
                     ) : (
                       masteryRows.map((row) => (
                         <div
                           key={row.key}
-                          className="p-4 sm:p-5 flex items-center justify-between gap-4"
+                          className="flex items-center justify-between gap-3 py-2 border-b border-[var(--ios-hairline)] last:border-none"
                         >
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold truncate">{row.chapter}</p>
+                          <div>
+                            <p className="text-sm font-semibold">{row.chapter}</p>
                             <p className="text-xs text-[var(--ios-text-secondary)]">
                               {formatType(row.qType)} • {row.correct}/{row.attempts} correct
                             </p>
                           </div>
-                          <span
-                            className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${
-                              row.acc >= 75
-                                ? 'bg-[#34C759]/15 text-[#248A3D] dark:text-[#30D158]'
-                                : row.acc >= 50
-                                ? 'bg-[#FF9F0A]/15 text-[#FF9F0A]'
-                                : 'bg-[#FF3B30]/15 text-[#D70015] dark:text-[#FF453A]'
-                            }`}
-                          >
+                          <span className="text-sm font-bold text-[var(--ios-accent)]">
                             {row.acc}%
                           </span>
                         </div>
@@ -970,82 +1533,77 @@ export default function Home() {
         )}
       </main>
 
-      {/* Single Horizontally Scrollable Bottom Navigation Bar */}
-      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-2xl pointer-events-none">
+      <div className="fixed bottom-4 inset-x-0 z-40 px-4 pointer-events-none">
         <nav
-          aria-label="Bottom Navigation"
-          className="pointer-events-auto w-full rounded-full ios-glass p-1.5 shadow-lg"
+          aria-label="Primary navigation"
+          className="pointer-events-auto max-w-md mx-auto rounded-full ios-glass p-1.5 shadow-lg"
         >
-          <WaterTabBar
-            paddingPx={6}
-            glideDurationMs={460}
-            groupClassName="w-full bottom-nav-water"
-            innerClassName="flex items-center justify-between gap-1 w-full"
-            items={[
-              {
-                id: 'chapters',
-                active: activeTab === 'home' && tab === 'chapters',
-                onSelect: () => {
-                  setActiveTab('home');
-                  setTab('chapters');
-                  setSelectedChapter(null);
-                },
-                className:
-                  'flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
-                label: (
-                  <>
-                    <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                    <span>Chapters</span>
-                  </>
-                ),
-              },
-              {
-                id: 'terms',
-                active: activeTab === 'home' && tab === 'terms',
-                onSelect: () => {
-                  setActiveTab('home');
-                  setTab('terms');
-                },
-                className:
-                  'shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
-                label: (
-                  <>
-                    <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                    <span>Cards</span>
-                  </>
-                ),
-              },
-              {
-                id: 'mistakes',
-                active: activeTab === 'home' && tab === 'mistakes',
-                onSelect: () => {
-                  setActiveTab('home');
-                  setTab('mistakes');
-                },
-                className:
-                  'shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
-                label: (
-                  <>
-                    <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                    <span>Review{mistakes.length > 0 ? ` (${mistakes.length})` : ''}</span>
-                  </>
-                ),
-              },
-              {
-                id: 'exam',
-                active: activeTab === 'exam',
-                onSelect: () => setActiveTab('exam'),
-                className:
-                  'flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]',
-                label: (
-                  <>
-                    <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                    <span>Exam (10.3–16.3)</span>
-                  </>
-                ),
-              },
-            ]}
-          />
+          <div className="flex items-center justify-between gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('home');
+                setTab('chapters');
+                setSubjectWorkspace('hub');
+                setSelectedChapter(null);
+              }}
+              className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'home' && tab === 'chapters'
+                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
+                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span>Home</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('home');
+                setTab('terms');
+                setSelectedChapter(null);
+              }}
+              className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'home' && tab === 'terms'
+                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
+                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span>Cards</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('home');
+                setTab('mistakes');
+                setSelectedChapter(null);
+              }}
+              className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'home' && tab === 'mistakes'
+                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
+                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+              }`}
+            >
+              <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span>Review{mistakes.length > 0 ? ` (${mistakes.length})` : ''}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('exam')}
+              className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'exam'
+                  ? 'bg-[var(--ios-accent)] text-[var(--ios-accent-text)] shadow-xs'
+                  : 'text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)]'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span>Exam</span>
+            </button>
+          </div>
         </nav>
       </div>
     </div>

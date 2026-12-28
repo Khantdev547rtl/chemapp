@@ -1,0 +1,2787 @@
+{
+  "title": "Myanmar Grade 12 Physics Complete Question Bank (2024 - 2026)",
+  "source": "3yrs, Physic Old Questions.pdf",
+  "years_covered": [
+    2024,
+    2025,
+    2026
+  ],
+  "summary": {
+    "total_chapters": 13,
+    "total_exam_papers_included": 5
+  },
+  "by_chapter": [
+    {
+      "chapter": 1,
+      "title": "Rotational Motion",
+      "true_false": [
+        {
+          "id": "C1_TF_01",
+          "question": "The two acceleration vectors a_c and a_T are perpendicular to each other.",
+          "answer": true
+        },
+        {
+          "id": "C1_TF_02",
+          "question": "The normal force F_N exerted by a banked road is parallel to the road.",
+          "answer": false,
+          "note": "It is perpendicular to the road."
+        },
+        {
+          "id": "C1_TF_03",
+          "question": "The tangential acceleration is present in nonuniform circular motion.",
+          "answer": true
+        },
+        {
+          "id": "C1_TF_04",
+          "question": "When a skater forms a circle, he has to lean outwards.",
+          "answer": false,
+          "note": "Must lean inwards."
+        },
+        {
+          "id": "C1_TF_05",
+          "question": "The centripetal force is the force acting towards the centre of curvature.",
+          "answer": true
+        },
+        {
+          "id": "C1_TF_06",
+          "question": "In a uniform circular motion, the magnitude of the velocity remains constant, but the direction of the velocity continuously changes.",
+          "answer": true
+        },
+        {
+          "id": "C1_TF_07",
+          "question": "In rotational motion, the object rotates about an axis.",
+          "answer": true
+        },
+        {
+          "id": "C1_TF_08",
+          "question": "Angular velocity and angular acceleration are scalar quantities.",
+          "answer": false,
+          "note": "They are vector quantities."
+        },
+        {
+          "id": "C1_TF_09",
+          "question": "Inertia causes objects to move in a circle.",
+          "answer": false,
+          "note": "Centripetal force causes circular motion."
+        },
+        {
+          "id": "C1_TF_10",
+          "question": "Centrifugal force in circular motion is a real force.",
+          "answer": false,
+          "note": "It is a fictitious/pseudo force."
+        },
+        {
+          "id": "C1_TF_11",
+          "question": "Every particle on the rigid body has the same angular speed.",
+          "answer": true
+        },
+        {
+          "id": "C1_TF_12",
+          "question": "Centripetal acceleration is present only in uniform circular motion.",
+          "answer": false,
+          "note": "It is present in both uniform and nonuniform circular motion."
+        },
+        {
+          "id": "C1_TF_13",
+          "question": "The centripetal acceleration and linear velocity are perpendicular to each other at every point in the path.",
+          "answer": true
+        },
+        {
+          "id": "C1_TF_14",
+          "question": "When whirling a body attached to a string, the tension force behaves as a centripetal force.",
+          "answer": true
+        },
+        {
+          "id": "C1_TF_15",
+          "question": "The angular acceleration is equal to zero when there is no change in angular speed.",
+          "answer": true
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C1_FIB_01",
+          "question": "In uniform circular motion, the centripetal force and centripetal acceleration are in the ______ direction.",
+          "answer": "same"
+        },
+        {
+          "id": "C1_FIB_02",
+          "question": "A ______ body is a body that does not deform or change shape.",
+          "answer": "rigid"
+        },
+        {
+          "id": "C1_FIB_03",
+          "question": "______ force in a circular motion is not a real force; it acts radially away from the centre of the circle.",
+          "answer": "Centrifugal"
+        },
+        {
+          "id": "C1_FIB_04",
+          "question": "In nonuniform circular motion, an object is moving in a circular path with a varying ______.",
+          "answer": "speed"
+        },
+        {
+          "id": "C1_FIB_05",
+          "question": "When a car drives on a curved flat road (unbanked road), ______ force behaves as a centripetal force.",
+          "answer": "frictional"
+        },
+        {
+          "id": "C1_FIB_06",
+          "question": "______ acceleration is present in both uniform and non-uniform circular motion.",
+          "answer": "Centripetal"
+        },
+        {
+          "id": "C1_FIB_07",
+          "question": "Centrifugal force acts radially ______ from the centre of the circle.",
+          "answer": "away"
+        },
+        {
+          "id": "C1_FIB_08",
+          "question": "The motion of a fan's blades is ______ motion.",
+          "answer": "rotational"
+        },
+        {
+          "id": "C1_FIB_09",
+          "question": "The direction of the angular velocity vector is ______ to the plane of rotation, and along the axis of rotation.",
+          "answer": "perpendicular"
+        },
+        {
+          "id": "C1_FIB_10",
+          "question": "The direction of tangential acceleration is always ______ to the circular path.",
+          "answer": "tangential"
+        },
+        {
+          "id": "C1_FIB_11",
+          "question": "One revolution per second (1 rps) is equal to ______ radian per second.",
+          "answer": "2π"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C1_CH_01",
+          "question": "The unit of angular velocity is ____.",
+          "options": {
+            "A": "metre per second",
+            "B": "radian per second",
+            "C": "radian per second squared"
+          },
+          "answer": "B",
+          "answer_text": "radian per second"
+        },
+        {
+          "id": "C1_CH_02",
+          "question": "Centripetal force of ____ is required to move a body of mass 2 kg with a speed of 1 m s^-1 in a uniform circular motion of radius 5 m.",
+          "options": {
+            "A": "1.2 N",
+            "B": "1.3 N",
+            "C": "0.4 N"
+          },
+          "answer": "C",
+          "answer_text": "0.4 N"
+        },
+        {
+          "id": "C1_CH_03",
+          "question": "A ball attached to a string is whirled around a vertical circle. At the bottom of the arc, ____.",
+          "options": {
+            "A": "it has no net force.",
+            "B": "it has a net force acting upward.",
+            "C": "it has a net force acting downward."
+          },
+          "answer": "B",
+          "answer_text": "it has a net force acting upward."
+        },
+        {
+          "id": "C1_CH_04",
+          "question": "Some of the examples of rotational motion are ____.",
+          "options": {
+            "A": "motion of the fan blades",
+            "B": "the moon orbiting the earth",
+            "C": "motion of the earth around the sun"
+          },
+          "answer": "A",
+          "answer_text": "motion of the fan blades"
+        },
+        {
+          "id": "C1_CH_05",
+          "question": "Centripetal acceleration is present in ____ circular motion.",
+          "options": {
+            "A": "only uniform",
+            "B": "only nonuniform",
+            "C": "both uniform and nonuniform"
+          },
+          "answer": "C",
+          "answer_text": "both uniform and nonuniform"
+        },
+        {
+          "id": "C1_CH_06",
+          "question": "The normal force F_N exerted by a banked road is ____ to the road.",
+          "options": {
+            "A": "perpendicular",
+            "B": "parallel",
+            "C": "directed"
+          },
+          "answer": "A",
+          "answer_text": "perpendicular"
+        },
+        {
+          "id": "C1_CH_07",
+          "question": "In uniform circular motion, the magnitude of ____ remains constant.",
+          "options": {
+            "A": "displacement",
+            "B": "velocity",
+            "C": "acceleration"
+          },
+          "answer": "B",
+          "answer_text": "velocity"
+        },
+        {
+          "id": "C1_CH_08",
+          "question": "What is the magnitude of the centripetal force of an object of mass m moving along a circle of radius r with angular speed ω?",
+          "options": {
+            "A": "mrω^2",
+            "B": "mrω",
+            "C": "mr^2ω"
+          },
+          "answer": "A",
+          "answer_text": "mrω^2"
+        },
+        {
+          "id": "C1_CH_09",
+          "question": "Analogue of mass in rotational motion is ____.",
+          "options": {
+            "A": "moment of inertia",
+            "B": "angular momentum",
+            "C": "angular velocity"
+          },
+          "answer": "A",
+          "answer_text": "moment of inertia"
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "title": "Fluid Dynamics",
+      "true_false": [
+        {
+          "id": "C2_TF_01",
+          "question": "The oil used in the motor car's brake system is compressible.",
+          "answer": false,
+          "note": "It is incompressible."
+        },
+        {
+          "id": "C2_TF_02",
+          "question": "The viscosity of gases increases with an increase in temperature.",
+          "answer": true
+        },
+        {
+          "id": "C2_TF_03",
+          "question": "The viscosity of liquids increases rapidly with an increase in temperature.",
+          "answer": false,
+          "note": "It decreases."
+        },
+        {
+          "id": "C2_TF_04",
+          "question": "Cohesion refers to forces between molecules of different substances.",
+          "answer": false,
+          "note": "Cohesion is between same substances; adhesion is between different substances."
+        },
+        {
+          "id": "C2_TF_05",
+          "question": "The SI unit of viscosity is newton per metre squared.",
+          "answer": false,
+          "note": "It is pascal-second (Pa s) or N s m^-2."
+        },
+        {
+          "id": "C2_TF_06",
+          "question": "A fluid with low viscosity flows easily.",
+          "answer": true
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C2_FIB_01",
+          "question": "Cohesion and adhesion are two types of ______ forces.",
+          "answer": "intermolecular"
+        },
+        {
+          "id": "C2_FIB_02",
+          "question": "Fluid dynamics concerns with the fluid in ______.",
+          "answer": "motion"
+        },
+        {
+          "id": "C2_FIB_03",
+          "question": "______ is a substance that offers no permanent resistance to deforming forces.",
+          "answer": "Fluid"
+        },
+        {
+          "id": "C2_FIB_04",
+          "question": "______ action helps bringing water up into the roots.",
+          "answer": "Capillary"
+        },
+        {
+          "id": "C2_FIB_05",
+          "question": "Capillarity does not occur for ______ liquids.",
+          "answer": "non-wetting"
+        },
+        {
+          "id": "C2_FIB_06",
+          "question": "The viscosity of gases ______ with an increase in temperature.",
+          "answer": "increases"
+        },
+        {
+          "id": "C2_FIB_07",
+          "question": "The SI unit of surface tension is ______.",
+          "answer": "newton per metre (N m^-1)"
+        },
+        {
+          "id": "C2_FIB_08",
+          "question": "At a river junction where water streams are swirling, the flow is usually ______ rather than laminar.",
+          "answer": "turbulent"
+        },
+        {
+          "id": "C2_FIB_09",
+          "question": "The resistance to fluid motion (or) internal resistance of fluid is called ______.",
+          "answer": "viscosity"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C2_CH_01",
+          "question": "Bernoulli's equation can be derived using the ____ principle to a fluid flowing in a tube.",
+          "options": {
+            "A": "work energy",
+            "B": "kinetic energy",
+            "C": "potential energy"
+          },
+          "answer": "A",
+          "answer_text": "work energy"
+        },
+        {
+          "id": "C2_CH_02",
+          "question": "The viscosity of liquids ____ with an increase in temperature.",
+          "options": {
+            "A": "decreases",
+            "B": "increases",
+            "C": "remains constant"
+          },
+          "answer": "A",
+          "answer_text": "decreases"
+        },
+        {
+          "id": "C2_CH_03",
+          "question": "Which of the following is the SI unit of surface tension?",
+          "options": {
+            "A": "newton (N)",
+            "B": "joule (J)",
+            "C": "newton per metre (N m^-1)"
+          },
+          "answer": "C",
+          "answer_text": "newton per metre (N m^-1)"
+        },
+        {
+          "id": "C2_CH_04",
+          "question": "The study of the flow of fluid is called ____.",
+          "options": {
+            "A": "hydrostatic",
+            "B": "hydrodynamics",
+            "C": "hydraulic"
+          },
+          "answer": "B",
+          "answer_text": "hydrodynamics"
+        },
+        {
+          "id": "C2_CH_05",
+          "question": "The force between molecules of same substance is called ____.",
+          "options": {
+            "A": "cohesion",
+            "B": "adhesion",
+            "C": "weak interaction"
+          },
+          "answer": "A",
+          "answer_text": "cohesion"
+        },
+        {
+          "id": "C2_CH_06",
+          "question": "Which law expresses the drag force resisting the fall of small spherical objects through a fluid medium under the influence of gravity?",
+          "options": {
+            "A": "Boyle's law",
+            "B": "Charles' law",
+            "C": "Stokes' law"
+          },
+          "answer": "C",
+          "answer_text": "Stokes' law"
+        },
+        {
+          "id": "C2_CH_07",
+          "question": "Due to capillary action, a liquid will rise in a tube, if the angle of contact is ____.",
+          "options": {
+            "A": "acute",
+            "B": "obtuse",
+            "C": "90°"
+          },
+          "answer": "A",
+          "answer_text": "acute"
+        },
+        {
+          "id": "C2_CH_08",
+          "question": "What makes a small insect able to walk on the surface of water?",
+          "options": {
+            "A": "viscosity",
+            "B": "surface tension",
+            "C": "water pressure"
+          },
+          "answer": "B",
+          "answer_text": "surface tension"
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "title": "Energy Sources and Energy Demand",
+      "true_false": [
+        {
+          "id": "C3_TF_01",
+          "question": "Wind energy is the kinetic energy of air in motion.",
+          "answer": true
+        },
+        {
+          "id": "C3_TF_02",
+          "question": "Fossil fuels are renewable sources of energy.",
+          "answer": false
+        },
+        {
+          "id": "C3_TF_03",
+          "question": "Solar energy is indeed classified as a type of non-renewable energy.",
+          "answer": false
+        },
+        {
+          "id": "C3_TF_04",
+          "question": "Renewable energy sources do not pollute the environment.",
+          "answer": true
+        },
+        {
+          "id": "C3_TF_05",
+          "question": "Biomass contains stored chemical energy.",
+          "answer": true
+        },
+        {
+          "id": "C3_TF_06",
+          "question": "Energy demand is increased year by year.",
+          "answer": true
+        },
+        {
+          "id": "C3_TF_07",
+          "question": "Nuclear energy is a renewable energy source.",
+          "answer": false
+        },
+        {
+          "id": "C3_TF_08",
+          "question": "The tidal energy is produced by the difference in sea levels.",
+          "answer": true
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C3_FIB_01",
+          "question": "Heat, light and ______ are the most common forms of energy.",
+          "answer": "electricity"
+        },
+        {
+          "id": "C3_FIB_02",
+          "question": "Solar cells convert light energy into ______ energy.",
+          "answer": "electrical"
+        },
+        {
+          "id": "C3_FIB_03",
+          "question": "______ energy sources are continuously replenished by natural processes.",
+          "answer": "Renewable"
+        },
+        {
+          "id": "C3_FIB_04",
+          "question": "A large amount of ______ energy is stored in the fossil fuels.",
+          "answer": "chemical"
+        },
+        {
+          "id": "C3_FIB_05",
+          "question": "The ______ energy is produced by the difference in sea levels.",
+          "answer": "tidal"
+        },
+        {
+          "id": "C3_FIB_06",
+          "question": "______ is extremely hot liquid and semi-liquid rock located under Earth's surface.",
+          "answer": "Magma"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C3_CH_01",
+          "question": "Conversion of light energy into ____ is based on a phenomenon called photovoltaic effect.",
+          "options": {
+            "A": "heat energy",
+            "B": "chemical energy",
+            "C": "electrical energy"
+          },
+          "answer": "C",
+          "answer_text": "electrical energy"
+        },
+        {
+          "id": "C3_CH_02",
+          "question": "Biomass is renewable ____ material that comes from plants and animals.",
+          "options": {
+            "A": "metallic",
+            "B": "inorganic",
+            "C": "organic"
+          },
+          "answer": "C",
+          "answer_text": "organic"
+        },
+        {
+          "id": "C3_CH_03",
+          "question": "Which of the following energy sources is considered a renewable energy source?",
+          "options": {
+            "A": "Coal",
+            "B": "Natural gas",
+            "C": "Wind"
+          },
+          "answer": "C",
+          "answer_text": "Wind"
+        },
+        {
+          "id": "C3_CH_04",
+          "question": "What is the main source of geothermal energy?",
+          "options": {
+            "A": "sun",
+            "B": "earth's interior",
+            "C": "ocean currents"
+          },
+          "answer": "B",
+          "answer_text": "earth's interior"
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "title": "Heat Transfer and Thermodynamics",
+      "true_false": [
+        {
+          "id": "C4_TF_01",
+          "question": "Convection occurs only in a liquid or a gas, never in a solid.",
+          "answer": true
+        },
+        {
+          "id": "C4_TF_02",
+          "question": "Heat radiation does not require a material medium.",
+          "answer": true
+        },
+        {
+          "id": "C4_TF_03",
+          "question": "Heat can transfer between two systems that are the same temperature.",
+          "answer": false
+        },
+        {
+          "id": "C4_TF_04",
+          "question": "An isochoric process occurs at constant pressure.",
+          "answer": false,
+          "note": "Occurs at constant volume."
+        },
+        {
+          "id": "C4_TF_05",
+          "question": "A black object is a good absorber and a good radiator.",
+          "answer": true
+        },
+        {
+          "id": "C4_TF_06",
+          "question": "Heat conduction occurs only in a liquid or a gas, never in a solid.",
+          "answer": false
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C4_FIB_01",
+          "question": "A black object is a good absorber and a good radiator whose ______ is close to one.",
+          "answer": "emissivity"
+        },
+        {
+          "id": "C4_FIB_02",
+          "question": "Thermal equilibrium occurs when the systems are at the same ______.",
+          "answer": "temperature"
+        },
+        {
+          "id": "C4_FIB_03",
+          "question": "The object which can absorb all the electromagnetic radiations falling upon it is called a ______.",
+          "answer": "blackbody"
+        },
+        {
+          "id": "C4_FIB_04",
+          "question": "A series of processes in which a system is brought back to its initial state is called a ______.",
+          "answer": "cycle (thermodynamic cycle)"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C4_CH_01",
+          "question": "In an ____ process, the volume is constant so that work done is zero.",
+          "options": {
+            "A": "isobaric",
+            "B": "isochoric",
+            "C": "isothermal"
+          },
+          "answer": "B",
+          "answer_text": "isochoric"
+        },
+        {
+          "id": "C4_CH_02",
+          "question": "____ is the ratio of the total emissive power of an object to that of the blackbody, at the same temperature and wavelength.",
+          "options": {
+            "A": "Conductivity",
+            "B": "Emissivity",
+            "C": "Resistivity"
+          },
+          "answer": "B",
+          "answer_text": "Emissivity"
+        },
+        {
+          "id": "C4_CH_03",
+          "question": "SI unit of thermal conductivity of the material is ____.",
+          "options": {
+            "A": "W m^-1 K^-1",
+            "B": "W m^-2",
+            "C": "watt (W)"
+          },
+          "answer": "A",
+          "answer_text": "W m^-1 K^-1"
+        },
+        {
+          "id": "C4_CH_04",
+          "question": "Heat conduction occurs most rapidly in ____.",
+          "options": {
+            "A": "metals",
+            "B": "wood",
+            "C": "air"
+          },
+          "answer": "A",
+          "answer_text": "metals"
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "title": "Sound",
+      "true_false": [
+        {
+          "id": "C5_TF_01",
+          "question": "An echo is repetition of sound due to the reflection of sound.",
+          "answer": true
+        },
+        {
+          "id": "C5_TF_02",
+          "question": "The intensity of an echo is less than that of the original sound.",
+          "answer": true
+        },
+        {
+          "id": "C5_TF_03",
+          "question": "Ultrasound cannot be heard by human ear.",
+          "answer": true
+        },
+        {
+          "id": "C5_TF_04",
+          "question": "The speed of sound is higher in liquids than solids.",
+          "answer": false
+        },
+        {
+          "id": "C5_TF_05",
+          "question": "Sound waves can travel through a vacuum.",
+          "answer": false
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C5_FIB_01",
+          "question": "The ______ is the unit used for measuring sound intensity.",
+          "answer": "watt per square metre (W m^-2) / decibel (dB)"
+        },
+        {
+          "id": "C5_FIB_02",
+          "question": "The speed of sound is ______ in solids than liquids and gases.",
+          "answer": "higher (greater)"
+        },
+        {
+          "id": "C5_FIB_03",
+          "question": "The ______ of the note is determined by its frequency.",
+          "answer": "pitch"
+        },
+        {
+          "id": "C5_FIB_04",
+          "question": "The sonar is a type of technology that works based on ______.",
+          "answer": "echo (reflection of sound)"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C5_CH_01",
+          "question": "What material has the lowest speed of sound?",
+          "options": {
+            "A": "in solids",
+            "B": "in liquids",
+            "C": "in gases"
+          },
+          "answer": "C",
+          "answer_text": "in gases"
+        },
+        {
+          "id": "C5_CH_02",
+          "question": "The intensity of a sound wave is directly proportional to the square of the ____ of the wave.",
+          "options": {
+            "A": "frequency",
+            "B": "amplitude",
+            "C": "wavelength"
+          },
+          "answer": "B",
+          "answer_text": "amplitude"
+        },
+        {
+          "id": "C5_CH_03",
+          "question": "What value of sound intensity in dB increases by a factor of 100?",
+          "options": {
+            "A": "100 dB",
+            "B": "30 dB",
+            "C": "20 dB"
+          },
+          "answer": "C",
+          "answer_text": "20 dB"
+        }
+      ]
+    },
+    {
+      "chapter": 6,
+      "title": "Application of Optics",
+      "true_false": [
+        {
+          "id": "C6_TF_01",
+          "question": "The human eye is very similar to a camera in many aspects.",
+          "answer": true
+        },
+        {
+          "id": "C6_TF_02",
+          "question": "The pupil controls the amount of light energy entering the eye.",
+          "answer": true
+        },
+        {
+          "id": "C6_TF_03",
+          "question": "The retina is the light sensitive area of the cells, at the front of the eye.",
+          "answer": false,
+          "note": "At the back of the eye."
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C6_FIB_01",
+          "question": "Luminous flux (luminous power) is measured in ______.",
+          "answer": "lumen (lm)"
+        },
+        {
+          "id": "C6_FIB_02",
+          "question": "Human eye is more sensitive to ______ light compared to other colors.",
+          "answer": "green"
+        },
+        {
+          "id": "C6_FIB_03",
+          "question": "The lens in a compound microscope nearer the object is called the ______.",
+          "answer": "objective"
+        },
+        {
+          "id": "C6_FIB_04",
+          "question": "The human eye responds only to light having wavelengths between about 400 nm and ______.",
+          "answer": "700 nm"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C6_CH_01",
+          "question": "Which type of lenses are used in telescope?",
+          "options": {
+            "A": "convex",
+            "B": "mirror",
+            "C": "concave"
+          },
+          "answer": "A",
+          "answer_text": "convex"
+        },
+        {
+          "id": "C6_CH_02",
+          "question": "____ is the defect of vision in which distant objects are seen clearly, but objects nearby are blurry.",
+          "options": {
+            "A": "Farsightedness",
+            "B": "Nearsightedness",
+            "C": "Blindness"
+          },
+          "answer": "A",
+          "answer_text": "Farsightedness"
+        },
+        {
+          "id": "C6_CH_03",
+          "question": "Which wavelength corresponds to the maximum sensitivity of the human eye under daylight?",
+          "options": {
+            "A": "450 nm (blue)",
+            "B": "555 nm (green)",
+            "C": "700 nm (red)"
+          },
+          "answer": "B",
+          "answer_text": "555 nm (green)"
+        }
+      ]
+    },
+    {
+      "chapter": 7,
+      "title": "Wavefront, Interference and Diffraction",
+      "true_false": [
+        {
+          "id": "C7_TF_01",
+          "question": "Constructive interference occurs when the phase difference is π radians.",
+          "answer": false
+        },
+        {
+          "id": "C7_TF_02",
+          "question": "The position of fringes depends on the wavelength of the light source.",
+          "answer": true
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C7_FIB_01",
+          "question": "The angular position of a point of a periodic wave is known as the ______.",
+          "answer": "phase angle"
+        },
+        {
+          "id": "C7_FIB_02",
+          "question": "Wavefront is always perpendicular to the direction of ______.",
+          "answer": "propagation (or rays)"
+        },
+        {
+          "id": "C7_FIB_03",
+          "question": "The distance between two adjacent bright (or dark) fringes is called ______.",
+          "answer": "fringe width"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C7_CH_01",
+          "question": "Wavefront is always ____ to the direction of propagation (or) rays.",
+          "options": {
+            "A": "perpendicular",
+            "B": "opposite",
+            "C": "parallel"
+          },
+          "answer": "A",
+          "answer_text": "perpendicular"
+        },
+        {
+          "id": "C7_CH_02",
+          "question": "Monochromatic light has a single ____.",
+          "options": {
+            "A": "wavelength",
+            "B": "amplitude",
+            "C": "intensity"
+          },
+          "answer": "A",
+          "answer_text": "wavelength"
+        },
+        {
+          "id": "C7_CH_03",
+          "question": "Slits per unit length in a diffraction grating is called ____.",
+          "options": {
+            "A": "grating constant",
+            "B": "grating element",
+            "C": "grating frequency"
+          },
+          "answer": "A",
+          "answer_text": "grating constant"
+        }
+      ]
+    },
+    {
+      "chapter": 8,
+      "title": "Capacitors and Capacitance",
+      "true_false": [
+        {
+          "id": "C8_TF_01",
+          "question": "For a vacuum, κ = 1 and for other insulating materials κ > 1.",
+          "answer": true
+        },
+        {
+          "id": "C8_TF_02",
+          "question": "Variable capacitor is used as tuning capacitor.",
+          "answer": true
+        },
+        {
+          "id": "C8_TF_03",
+          "question": "A capacitor is an electrical device that stores electrical energy in the form of a magnetic field.",
+          "answer": false,
+          "note": "Electric field."
+        },
+        {
+          "id": "C8_TF_04",
+          "question": "The total capacitance of capacitors in parallel is equal to the sum of their individual capacitances.",
+          "answer": true
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C8_FIB_01",
+          "question": "The capacitors are connected in ______ each capacitor has the same charge.",
+          "answer": "series"
+        },
+        {
+          "id": "C8_FIB_02",
+          "question": "In the SI system, the unit of capacitance is ______.",
+          "answer": "farad (F)"
+        },
+        {
+          "id": "C8_FIB_03",
+          "question": "The product of the resistance R and the capacitance C is called ______ of a capacitor charging or discharging process.",
+          "answer": "time constant"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C8_CH_01",
+          "question": "Which one is non-polarized capacitors?",
+          "options": {
+            "A": "supercapacitors",
+            "B": "electrolytic capacitors",
+            "C": "film capacitors"
+          },
+          "answer": "C",
+          "answer_text": "film capacitors"
+        },
+        {
+          "id": "C8_CH_02",
+          "question": "____ is an electrical device that stores electrical energy in the form of an electric field.",
+          "options": {
+            "A": "resistor",
+            "B": "capacitor",
+            "C": "transistor"
+          },
+          "answer": "B",
+          "answer_text": "capacitor"
+        },
+        {
+          "id": "C8_CH_03",
+          "question": "The equivalent capacitance ____ when the individual capacitors are connected in series.",
+          "options": {
+            "A": "increases",
+            "B": "decreases",
+            "C": "does not change"
+          },
+          "answer": "B",
+          "answer_text": "decreases"
+        }
+      ]
+    },
+    {
+      "chapter": 9,
+      "title": "Current Electricity and Electrical Energy",
+      "true_false": [
+        {
+          "id": "C9_TF_01",
+          "question": "A source of electromotive force has an external resistance.",
+          "answer": false,
+          "note": "Internal resistance."
+        },
+        {
+          "id": "C9_TF_02",
+          "question": "The practical unit of electrical energy is the joule.",
+          "answer": false,
+          "note": "Kilowatt hour (kWh)."
+        },
+        {
+          "id": "C9_TF_03",
+          "question": "Electromotive force is measured in volts.",
+          "answer": true
+        },
+        {
+          "id": "C9_TF_04",
+          "question": "The lamps are connected in parallel in the lighting circuit.",
+          "answer": true
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C9_FIB_01",
+          "question": "Batteries and electric generators are called sources of ______ force.",
+          "answer": "electromotive"
+        },
+        {
+          "id": "C9_FIB_02",
+          "question": "An electric light bulb is made of a glass bulb consisting a ______ filament.",
+          "answer": "tungsten"
+        },
+        {
+          "id": "C9_FIB_03",
+          "question": "In any electrical appliance the ______ wire is always connected to the metal case.",
+          "answer": "earth"
+        },
+        {
+          "id": "C9_FIB_04",
+          "question": "1 kWh of electrical energy is equal to ______ J.",
+          "answer": "3.6 × 10^6"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C9_CH_01",
+          "question": "When a battery is connected to an external circuit, the terminal voltage of a battery is ____.",
+          "options": {
+            "A": "V = E",
+            "B": "V = E - Ir",
+            "C": "V = E + Ir"
+          },
+          "answer": "B",
+          "answer_text": "V = E - Ir"
+        },
+        {
+          "id": "C9_CH_02",
+          "question": "There are ____ joule in one kilowatt hour (1 kWh).",
+          "options": {
+            "A": "4.2",
+            "B": "3.6 × 10^6",
+            "C": "1000"
+          },
+          "answer": "B",
+          "answer_text": "3.6 × 10^6"
+        },
+        {
+          "id": "C9_CH_03",
+          "question": "____ is the rate of transfer of electrical energy.",
+          "options": {
+            "A": "Electrical power",
+            "B": "Electrical energy",
+            "C": "Electromotive force"
+          },
+          "answer": "A",
+          "answer_text": "Electrical power"
+        }
+      ]
+    },
+    {
+      "chapter": 10,
+      "title": "Electromagnetism and Alternating Current",
+      "true_false": [
+        {
+          "id": "C10_TF_01",
+          "question": "A transformer is used to change the voltage of an alternating current.",
+          "answer": true
+        },
+        {
+          "id": "C10_TF_02",
+          "question": "A transformer is used to change the voltage of a direct current.",
+          "answer": false
+        },
+        {
+          "id": "C10_TF_03",
+          "question": "The SI unit of magnetic flux density is the weber (Wb).",
+          "answer": false,
+          "note": "Tesla (T)."
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C10_FIB_01",
+          "question": "The magnitude of induced emf in a wire loop is directly proportional to the rate of change of ______ through that loop.",
+          "answer": "magnetic flux"
+        },
+        {
+          "id": "C10_FIB_02",
+          "question": "______ law gives the magnitude of the induced emf in electromagnetic induction.",
+          "answer": "Faraday's"
+        },
+        {
+          "id": "C10_FIB_03",
+          "question": "Lenz's law is a good example of the principle of conservation of ______.",
+          "answer": "energy"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C10_CH_01",
+          "question": "What is the SI unit of magnetic flux density?",
+          "options": {
+            "A": "weber",
+            "B": "tesla",
+            "C": "ampere per metre"
+          },
+          "answer": "B",
+          "answer_text": "tesla"
+        },
+        {
+          "id": "C10_CH_02",
+          "question": "Which of the following is reduced by using laminated iron core in a transformer?",
+          "options": {
+            "A": "copper loss",
+            "B": "mechanical loss",
+            "C": "eddy current loss"
+          },
+          "answer": "C",
+          "answer_text": "eddy current loss"
+        },
+        {
+          "id": "C10_CH_03",
+          "question": "The current from the output of a telephone charger is ____.",
+          "options": {
+            "A": "AC",
+            "B": "DC",
+            "C": "both AC and DC"
+          },
+          "answer": "B",
+          "answer_text": "DC"
+        }
+      ]
+    },
+    {
+      "chapter": 11,
+      "title": "Electronic Physics and Communication",
+      "true_false": [
+        {
+          "id": "C11_TF_01",
+          "question": "The commonly used invisible light for LED is white light.",
+          "answer": false,
+          "note": "Infrared light."
+        },
+        {
+          "id": "C11_TF_02",
+          "question": "LEDs do not directly produce white light.",
+          "answer": true
+        },
+        {
+          "id": "C11_TF_03",
+          "question": "A photodiode converts light into electrical current.",
+          "answer": true
+        },
+        {
+          "id": "C11_TF_04",
+          "question": "NAND gate produces a '0' when both inputs are '1'.",
+          "answer": true
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C11_FIB_01",
+          "question": "The basic operations in Boolean algebra are ______, OR, and NOT.",
+          "answer": "AND"
+        },
+        {
+          "id": "C11_FIB_02",
+          "question": "A ______ is a semiconductor device that converts light into electrical current.",
+          "answer": "photodiode"
+        },
+        {
+          "id": "C11_FIB_03",
+          "question": "The OR gate with inverted output is called a ______ gate.",
+          "answer": "NOR"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C11_CH_01",
+          "question": "Which electrical component is used to control the brightness of street lamps?",
+          "options": {
+            "A": "LED",
+            "B": "LDR",
+            "C": "thermistor"
+          },
+          "answer": "B",
+          "answer_text": "LDR"
+        },
+        {
+          "id": "C11_CH_02",
+          "question": "What is the output of XNOR gate if both inputs are the same?",
+          "options": {
+            "A": "0",
+            "B": "2",
+            "C": "1"
+          },
+          "answer": "C",
+          "answer_text": "1"
+        },
+        {
+          "id": "C11_CH_03",
+          "question": "What is the primary application of a Zener diode?",
+          "options": {
+            "A": "As a voltage regulator",
+            "B": "As a rectifier",
+            "C": "As an amplifier"
+          },
+          "answer": "A",
+          "answer_text": "As a voltage regulator"
+        }
+      ]
+    },
+    {
+      "chapter": 12,
+      "title": "Modern Physics (Relativity & Quantum Mechanics)",
+      "true_false": [
+        {
+          "id": "C12_TF_01",
+          "question": "An inertial frame is a frame of reference that has no acceleration.",
+          "answer": true
+        },
+        {
+          "id": "C12_TF_02",
+          "question": "The wave nature of electrons is used instead of light in electron microscope.",
+          "answer": true
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C12_FIB_01",
+          "question": "______ are massless and move at the speed of light in vacuum.",
+          "answer": "Photons"
+        },
+        {
+          "id": "C12_FIB_02",
+          "question": "An inertial frame is a frame of reference that has no ______.",
+          "answer": "acceleration"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C12_CH_01",
+          "question": "____ are massless and move at the speed of light in vacuum.",
+          "options": {
+            "A": "Photons",
+            "B": "Neutrons",
+            "C": "Electrons"
+          },
+          "answer": "A",
+          "answer_text": "Photons"
+        },
+        {
+          "id": "C12_CH_02",
+          "question": "Time dilation becomes significant when the speed of the system ____.",
+          "options": {
+            "A": "is close to the speed of light",
+            "B": "is zero",
+            "C": "is very low"
+          },
+          "answer": "A",
+          "answer_text": "is close to the speed of light"
+        }
+      ]
+    },
+    {
+      "chapter": 13,
+      "title": "Nuclear Physics",
+      "true_false": [
+        {
+          "id": "C13_TF_01",
+          "question": "Gamma rays can be deflected by electric and magnetic fields.",
+          "answer": false
+        },
+        {
+          "id": "C13_TF_02",
+          "question": "Alpha particles consist of two protons and two neutrons, making them identical to a helium nucleus.",
+          "answer": true
+        },
+        {
+          "id": "C13_TF_03",
+          "question": "Neutrons released from a fission reaction are slow neutrons.",
+          "answer": false,
+          "note": "Fast neutrons."
+        },
+        {
+          "id": "C13_TF_04",
+          "question": "Gamma rays can be stopped by a thick sheet of paper.",
+          "answer": false,
+          "note": "Requires thick lead or concrete."
+        }
+      ],
+      "fill_in_the_blank": [
+        {
+          "id": "C13_FIB_01",
+          "question": "An alpha particle consists of two protons and ______ neutrons.",
+          "answer": "two"
+        },
+        {
+          "id": "C13_FIB_02",
+          "question": "The SI unit for activity is ______.",
+          "answer": "becquerel (Bq)"
+        },
+        {
+          "id": "C13_FIB_03",
+          "question": "Neutrons released from a ______ reaction are fast neutrons.",
+          "answer": "fission"
+        }
+      ],
+      "choose": [
+        {
+          "id": "C13_CH_01",
+          "question": "When an animal or a plant dies carbon cycle stops and the carbon-14 in the remain gradually ____ by radioactive decay.",
+          "options": {
+            "A": "decreases",
+            "B": "increases",
+            "C": "constant"
+          },
+          "answer": "A",
+          "answer_text": "decreases"
+        },
+        {
+          "id": "C13_CH_02",
+          "question": "Activity of a radioactive sample ____ with time.",
+          "options": {
+            "A": "decreases",
+            "B": "increases",
+            "C": "does not change"
+          },
+          "answer": "A",
+          "answer_text": "decreases"
+        },
+        {
+          "id": "C13_CH_03",
+          "question": "Treatment with radiation is known as ____.",
+          "options": {
+            "A": "radioactivity",
+            "B": "radiotherapy",
+            "C": "radiography"
+          },
+          "answer": "B",
+          "answer_text": "radiotherapy"
+        }
+      ]
+    }
+  ],
+  "old_questions_by_year": [
+    {
+      "year": 2024,
+      "paper_name": "2024 Matriculation Examination (Paper 1 - Pages 1-4)",
+      "section_a": {
+        "true_false": [
+          {
+            "no": "(i)",
+            "question": "Convection occurs only in a liquid or a gas, never in a solid.",
+            "answer": true
+          },
+          {
+            "no": "(ii)",
+            "question": "An echo is repetition of sound due to the reflection of sound.",
+            "answer": true
+          },
+          {
+            "no": "(iii)",
+            "question": "The two acceleration vectors a_c and a_T are perpendicular to each other.",
+            "answer": true
+          },
+          {
+            "no": "(iv)",
+            "question": "The normal force F_N exerted by a banked road is parallel to the road.",
+            "answer": false
+          },
+          {
+            "no": "(v)",
+            "question": "Wind energy is the kinetic energy of air in motion.",
+            "answer": true
+          },
+          {
+            "no": "(vi)",
+            "question": "For a vacuum, κ=1 and for other insulating materials κ>1.",
+            "answer": true
+          },
+          {
+            "no": "(vii)",
+            "question": "A source of electromotive force has an external resistance.",
+            "answer": false
+          },
+          {
+            "no": "(viii)",
+            "question": "A transformer is used to change the voltage of an alternating current.",
+            "answer": true
+          },
+          {
+            "no": "(ix)",
+            "question": "The commonly used invisible light for LED is white light.",
+            "answer": false
+          },
+          {
+            "no": "(x)",
+            "question": "An inertial frame is a frame of reference that has no acceleration.",
+            "answer": true
+          }
+        ],
+        "fill_in_the_blank": [
+          {
+            "no": "(i)",
+            "question": "In uniform circular motion, the centripetal force and centripetal acceleration are in the ______ direction.",
+            "answer": "same"
+          },
+          {
+            "no": "(ii)",
+            "question": "Cohesion and adhesion are two types of ______ forces.",
+            "answer": "intermolecular"
+          },
+          {
+            "no": "(iii)",
+            "question": "Heat, light and ______ are the most common forms of energy.",
+            "answer": "electricity"
+          },
+          {
+            "no": "(iv)",
+            "question": "A black object is a good absorber and a good radiator whose ______ is close to one.",
+            "answer": "emissivity"
+          },
+          {
+            "no": "(v)",
+            "question": "The ______ is the unit used for measuring sound intensity.",
+            "answer": "watt per square metre (W m^-2)"
+          },
+          {
+            "no": "(vi)",
+            "question": "Luminous flux (luminous power) is measured in ______.",
+            "answer": "lumen (lm)"
+          },
+          {
+            "no": "(vii)",
+            "question": "The angular position of a point of a periodic wave is known as the ______.",
+            "answer": "phase angle"
+          },
+          {
+            "no": "(viii)",
+            "question": "The capacitors are connected in ______ each capacitor has the same charge.",
+            "answer": "series"
+          },
+          {
+            "no": "(ix)",
+            "question": "In the SI system, the unit of capacitance is ______.",
+            "answer": "farad (F)"
+          },
+          {
+            "no": "(x)",
+            "question": "Batteries and electric generators are called sources of ______ force.",
+            "answer": "electromotive"
+          },
+          {
+            "no": "(xi)",
+            "question": "An electric light bulb is made of a glass bulb consisting a ______ filament.",
+            "answer": "tungsten"
+          },
+          {
+            "no": "(xii)",
+            "question": "In any electrical appliance the ______ wire is always connected to the metal case.",
+            "answer": "earth"
+          },
+          {
+            "no": "(xiii)",
+            "question": "A ______ is a semiconductor device that converts light into electrical current.",
+            "answer": "photodiode"
+          },
+          {
+            "no": "(xiv)",
+            "question": "The basic operations in Boolean algebra are ______, OR, and NOT.",
+            "answer": "AND"
+          },
+          {
+            "no": "(xv)",
+            "question": "______ of food has potential to produce safe foods with long shelf life.",
+            "answer": "Irradiation"
+          }
+        ],
+        "choose": [
+          {
+            "no": "(i)",
+            "question": "The unit of angular velocity is ----",
+            "options": {
+              "A": "metre per second",
+              "B": "radian per second",
+              "C": "radian per second squared"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(ii)",
+            "question": "Bernoulli's equation can be derived using the ---- principle to a fluid flowing in a tube.",
+            "options": {
+              "A": "work energy",
+              "B": "kinetic energy",
+              "C": "potential energy"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(iii)",
+            "question": "Conversion of light energy into ---- is based on a phenomenon called photovoltaic effect.",
+            "options": {
+              "A": "heat energy",
+              "B": "chemical energy",
+              "C": "electrical energy"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(iv)",
+            "question": "In an ---- process, the volume is constant so that work done is zero.",
+            "options": {
+              "A": "isobaric",
+              "B": "isochoric",
+              "C": "isothermal"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(v)",
+            "question": "What material has the lowest speed of sound?",
+            "options": {
+              "A": "in solids",
+              "B": "in liquids",
+              "C": "in gases"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(vi)",
+            "question": "Which type of lenses are used in telescope?",
+            "options": {
+              "A": "convex",
+              "B": "mirror",
+              "C": "concave"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(vii)",
+            "question": "Wavefront is always ---- to the direction of propagation (or) rays.",
+            "options": {
+              "A": "perpendicular",
+              "B": "opposite",
+              "C": "parallel"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(viii)",
+            "question": "Which one is non-polarized capacitors?",
+            "options": {
+              "A": "supercapacitors",
+              "B": "electrolytic capacitors",
+              "C": "film capacitors"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(ix)",
+            "question": "---- is an electrical device that stores electrical energy in the form of an electric field.",
+            "options": {
+              "A": "resistor",
+              "B": "capacitor",
+              "C": "transistor"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(x)",
+            "question": "When a battery is connected to an external circuit, the terminal voltage of a battery is ----",
+            "options": {
+              "A": "V=E",
+              "B": "V=E-Ir",
+              "C": "V=E+Ir"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xi)",
+            "question": "There are ---- joule in one kilowatt hour (1 kWh).",
+            "options": {
+              "A": "4.2",
+              "B": "3.6×10^6",
+              "C": "1000"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xii)",
+            "question": "The voltage of ---- goes alternately negative and positive, making the current flow backwards and forwards through the circuit.",
+            "options": {
+              "A": "live wire",
+              "B": "neutral wire",
+              "C": "earth wire"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(xiii)",
+            "question": "Which electrical component is used to control the brightness of street lamps?",
+            "options": {
+              "A": "LED",
+              "B": "LDR",
+              "C": "thermistor"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xiv)",
+            "question": "---- are massless and move at the speed of light in vacuum.",
+            "options": {
+              "A": "Photons",
+              "B": "Neutrons",
+              "C": "Electrons"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(xv)",
+            "question": "When an animal or a plant dies carbon cycle stops and the carbon-14 in the remain gradually -------- by radioactive decay.",
+            "options": {
+              "A": "decreases",
+              "B": "increases",
+              "C": "constant"
+            },
+            "answer": "A"
+          }
+        ]
+      }
+    },
+    {
+      "year": 2024,
+      "paper_name": "2024 Matriculation Examination (Paper 2 - Pages 5-8)",
+      "section_a": {
+        "true_false": [
+          {
+            "no": "(i)",
+            "question": "The tangential acceleration is present in nonuniform circular motion.",
+            "answer": true
+          },
+          {
+            "no": "(ii)",
+            "question": "When a skater forms a circle, he has to lean outwards.",
+            "answer": false
+          },
+          {
+            "no": "(iii)",
+            "question": "Fossil fuels are renewable sources of energy.",
+            "answer": false
+          },
+          {
+            "no": "(iv)",
+            "question": "Heat radiation does not require a material medium.",
+            "answer": true
+          },
+          {
+            "no": "(v)",
+            "question": "The intensity of an echo is less than that of the original sound.",
+            "answer": true
+          },
+          {
+            "no": "(vi)",
+            "question": "Variable capacitor is used as tuning capacitor.",
+            "answer": true
+          },
+          {
+            "no": "(vii)",
+            "question": "The practical unit of electrical energy is the joule.",
+            "answer": false
+          },
+          {
+            "no": "(viii)",
+            "question": "A transformer is used to change the voltage of an alternating current.",
+            "answer": true
+          },
+          {
+            "no": "(ix)",
+            "question": "LCDs consume much more power than LEDs and gas-plasma displays.",
+            "answer": false
+          },
+          {
+            "no": "(x)",
+            "question": "Gamma rays can be deflected by electric and magnetic fields.",
+            "answer": false
+          }
+        ],
+        "fill_in_the_blank": [
+          {
+            "no": "(i)",
+            "question": "A ______ body is a body that does not deform or change shape.",
+            "answer": "rigid"
+          },
+          {
+            "no": "(ii)",
+            "question": "______ and adhesion are two types of intermolecular forces.",
+            "answer": "Cohesion"
+          },
+          {
+            "no": "(iii)",
+            "question": "Solar cells convert light energy into ______ energy.",
+            "answer": "electrical"
+          },
+          {
+            "no": "(iv)",
+            "question": "Thermal equilibrium occurs when the systems are at the same ______.",
+            "answer": "temperature"
+          },
+          {
+            "no": "(v)",
+            "question": "The speed of sound is ______ in solids than liquids and gases.",
+            "answer": "higher"
+          },
+          {
+            "no": "(vi)",
+            "question": "Human eye is more sensitive to ______ light compared to other colors.",
+            "answer": "green"
+          },
+          {
+            "no": "(vii)",
+            "question": "Wavefront is always perpendicular to the direction of ______.",
+            "answer": "propagation"
+          },
+          {
+            "no": "(viii)",
+            "question": "The SI unit of capacitance is ______.",
+            "answer": "farad (F)"
+          },
+          {
+            "no": "(ix)",
+            "question": "If a 1200 W electric iron is used for 50 min, the electricity meter reading increases by ______ unit.",
+            "answer": "1"
+          },
+          {
+            "no": "(x)",
+            "question": "When a current flows through the nichrome coil of an electric stove, it produces ______ energy.",
+            "answer": "heat"
+          },
+          {
+            "no": "(xi)",
+            "question": "In the lighting circuit, the light bulbs are arranged in ______ across the mains line.",
+            "answer": "parallel"
+          },
+          {
+            "no": "(xii)",
+            "question": "The magnitude of induced emf in a wire loop is directly proportional to the rate of change of ______ through that loop.",
+            "answer": "magnetic flux"
+          },
+          {
+            "no": "(xiii)",
+            "question": "The photodiode is a semiconductor device that converts ______ into electrical current.",
+            "answer": "light"
+          },
+          {
+            "no": "(xiv)",
+            "question": "______ is the process of recovering audio signal from modulated wave.",
+            "answer": "Demodulation"
+          },
+          {
+            "no": "(xv)",
+            "question": "An alpha particle consists of two protons and ______ neutrons.",
+            "answer": "two"
+          }
+        ],
+        "choose": [
+          {
+            "no": "(i)",
+            "question": "Centripetal force of ---- is required to move a body of mass 2 kg with a speed of 1 m s^-1 in a uniform circular motion of radius 5 m.",
+            "options": {
+              "A": "1.2 N",
+              "B": "1.3 N",
+              "C": "0.4 N"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(ii)",
+            "question": "The viscosity of liquids ---- with an increase in temperature.",
+            "options": {
+              "A": "decreases",
+              "B": "increases",
+              "C": "remains constant"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(iii)",
+            "question": "Biomass is renewable ---- material that comes from plants and animals.",
+            "options": {
+              "A": "metallic",
+              "B": "inorganic",
+              "C": "organic"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(iv)",
+            "question": "---- is the ratio of the total emissive power of an object to that of the blackbody, at the same temperature and wavelength.",
+            "options": {
+              "A": "Conductivity",
+              "B": "Emissivity",
+              "C": "Resistivity"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(v)",
+            "question": "The intensity of a sound wave is directly proportional to the square of the ---- of the wave.",
+            "options": {
+              "A": "frequency",
+              "B": "amplitude",
+              "C": "wavelength"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(vi)",
+            "question": "---- is the defect of vision in which distant objects are seen clearly, but objects nearby are blurry.",
+            "options": {
+              "A": "Farsightedness",
+              "B": "Nearsightedness",
+              "C": "Blindness"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(vii)",
+            "question": "Monochromatic light has a single ----",
+            "options": {
+              "A": "wavelength",
+              "B": "amplitude",
+              "C": "intensity"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(viii)",
+            "question": "Insulating materials have the dielectric constant values of ----",
+            "options": {
+              "A": "one",
+              "B": "greater than one",
+              "C": "less than one"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(ix)",
+            "question": "The equivalent capacitance ---- when the individual capacitors are connected in series.",
+            "options": {
+              "A": "increases",
+              "B": "decreases",
+              "C": "does not change"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(x)",
+            "question": "The heating element of an electric iron is controlled by a ---- that switches the current on and off to maintain the selected temperature.",
+            "options": {
+              "A": "capacitor",
+              "B": "thermostat",
+              "C": "resistor"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xi)",
+            "question": "---- is the rate of transfer of electrical energy.",
+            "options": {
+              "A": "Electrical power",
+              "B": "Electrical energy",
+              "C": "Electromotive force"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(xii)",
+            "question": "What is the SI unit of magnetic flux density?",
+            "options": {
+              "A": "weber",
+              "B": "tesla",
+              "C": "ampere per metre"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xiii)",
+            "question": "What is the output of XNOR gate if both inputs are the same?",
+            "options": {
+              "A": "0",
+              "B": "2",
+              "C": "1"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(xiv)",
+            "question": "Time dilation becomes apparent especially as the speed of the system approaches that of ----",
+            "options": {
+              "A": "light",
+              "B": "sound",
+              "C": "none of A and B"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(xv)",
+            "question": "The statement 'radium has a half-life of 1620 years' means that if we start with N_0 atoms of radium, ----- will remain after 1620 years.",
+            "options": {
+              "A": "N_0/2 atoms",
+              "B": "N_0/4 atoms",
+              "C": "N_0/8 atoms"
+            },
+            "answer": "A"
+          }
+        ]
+      }
+    },
+    {
+      "year": 2025,
+      "paper_name": "2025 Matriculation Examination (Paper 1 - Pages 29-32)",
+      "section_a": {
+        "true_false": [
+          {
+            "no": "(i)",
+            "question": "Every particle on the rigid body has the same angular speed.",
+            "answer": true
+          },
+          {
+            "no": "(ii)",
+            "question": "A centripetal force makes the object to turn a curved path.",
+            "answer": true
+          },
+          {
+            "no": "(iii)",
+            "question": "Due to less emission of greenhouse gases, solar energy can also improve air quality.",
+            "answer": true
+          },
+          {
+            "no": "(iv)",
+            "question": "Some of the weather conditions are created by heat radiation.",
+            "answer": false
+          },
+          {
+            "no": "(v)",
+            "question": "The speed of sound is higher in liquids than solids.",
+            "answer": false
+          },
+          {
+            "no": "(vi)",
+            "question": "If one conductor of a capacitor has a charge +Q the other has a -Q.",
+            "answer": true
+          },
+          {
+            "no": "(vii)",
+            "question": "Electricity is produced by chemical reaction in the battery.",
+            "answer": true
+          },
+          {
+            "no": "(viii)",
+            "question": "A transformer is used to change the voltage of a direct current.",
+            "answer": false
+          },
+          {
+            "no": "(ix)",
+            "question": "Photodiodes work in forward biased mode.",
+            "answer": false
+          },
+          {
+            "no": "(x)",
+            "question": "All elements in nature are not radioactive.",
+            "answer": true
+          }
+        ],
+        "fill_in_the_blank": [
+          {
+            "no": "(i)",
+            "question": "Centrifugal force acts radially ______ from the centre of the circle.",
+            "answer": "away"
+          },
+          {
+            "no": "(ii)",
+            "question": "______ helps bringing water up into the roots.",
+            "answer": "Capillary action"
+          },
+          {
+            "no": "(iii)",
+            "question": "The ______ energy is produced by the difference in sea levels.",
+            "answer": "tidal"
+          },
+          {
+            "no": "(iv)",
+            "question": "The ______ of an object depends on the wavelength of radiation.",
+            "answer": "emissivity"
+          },
+          {
+            "no": "(v)",
+            "question": "An ______ is repetition of sound due to the reflection of sound.",
+            "answer": "echo"
+          },
+          {
+            "no": "(vi)",
+            "question": "The fibre optics works on the principle of ______.",
+            "answer": "total internal reflection"
+          },
+          {
+            "no": "(vii)",
+            "question": "The angular position of a point of a periodic wave is the ______.",
+            "answer": "phase angle"
+          },
+          {
+            "no": "(viii)",
+            "question": "Electrolytic capacitor has a wide ______ capacity.",
+            "answer": "range of"
+          },
+          {
+            "no": "(ix)",
+            "question": "The final current is equal to ______ when the capacitor is fully charged.",
+            "answer": "zero"
+          },
+          {
+            "no": "(x)",
+            "question": "Electromotive force is a ______ quantity.",
+            "answer": "scalar"
+          },
+          {
+            "no": "(xi)",
+            "question": "The practical unit of electrical energy is ______.",
+            "answer": "kilowatt hour (kWh)"
+          },
+          {
+            "no": "(xii)",
+            "question": "The ______ wire is usually at zero volt.",
+            "answer": "neutral"
+          },
+          {
+            "no": "(xiii)",
+            "question": "______ diode allows current to flow in both directions.",
+            "answer": "Zener"
+          },
+          {
+            "no": "(xiv)",
+            "question": "Boolean algebra is a branch of ______.",
+            "answer": "mathematics"
+          },
+          {
+            "no": "(xv)",
+            "question": "Neutrons released from a ______ reaction are fast neutrons.",
+            "answer": "fission"
+          }
+        ],
+        "choose": [
+          {
+            "no": "(i)",
+            "question": "The motion of the blades of a fan is ---- motion.",
+            "options": {
+              "A": "uniform",
+              "B": "linear",
+              "C": "rotational"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(ii)",
+            "question": "Surface tension can also be referred to as a force because it is the tension between ---- molecules.",
+            "options": {
+              "A": "solid",
+              "B": "liquid",
+              "C": "fluid"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(iii)",
+            "question": "What principle pulls water into the penstock?",
+            "options": {
+              "A": "Gravity",
+              "B": "Force of the volume of water",
+              "C": "Turbine"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(iv)",
+            "question": "An ---- process occurs at a constant temperature.",
+            "options": {
+              "A": "isochoric",
+              "B": "isobaric",
+              "C": "isothermal"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(v)",
+            "question": "The loudness of the note depends upon the ---- of the wave that produces it.",
+            "options": {
+              "A": "amplitude",
+              "B": "frequency",
+              "C": "wavelength"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(vi)",
+            "question": "The yellow spot which is the most light-sensitive spot is ----.",
+            "options": {
+              "A": "behind the retina",
+              "B": "in front of the retina",
+              "C": "on the retina"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(vii)",
+            "question": "Huygens' principle states that every point on a ---- may be considered as a source of secondary wavelets.",
+            "options": {
+              "A": "wavelet",
+              "B": "wavefront",
+              "C": "new wavefront"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(viii)",
+            "question": "When the capacitors are connected in series, each capacitor has the same ----.",
+            "options": {
+              "A": "charge",
+              "B": "capacitance",
+              "C": "potential difference"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(ix)",
+            "question": "The amount of heat produced in a resistor due to a current flowing through it is ---- to the square of the current.",
+            "options": {
+              "A": "directly proportional",
+              "B": "inversely proportional",
+              "C": "not related"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(x)",
+            "question": "Which quantity determines the rate at which electrical energy is delivered by a current?",
+            "options": {
+              "A": "electromotive force",
+              "B": "electrical power",
+              "C": "electric current"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xi)",
+            "question": "In ---- the electrons flow steadily in the same direction all the time.",
+            "options": {
+              "A": "an alternating current",
+              "B": "a direct current",
+              "C": "an electric current"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xii)",
+            "question": "Because of power losses, there is no ideal transformer with ---- efficiency.",
+            "options": {
+              "A": "100%",
+              "B": "95%",
+              "C": "98.5%"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(xiii)",
+            "question": "A ---- is a device that transforms a signal from one energy form to another energy form.",
+            "options": {
+              "A": "transducer",
+              "B": "capacitor",
+              "C": "resistor"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(xiv)",
+            "question": "The ---- the wavelength of the matter wave, the faster the particle moves.",
+            "options": {
+              "A": "larger",
+              "B": "smaller",
+              "C": "lower"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xv)",
+            "question": "---- cannot be deflected by electric and magnetic fields.",
+            "options": {
+              "A": "Alpha rays",
+              "B": "Beta rays",
+              "C": "Gamma rays"
+            },
+            "answer": "C"
+          }
+        ]
+      }
+    },
+    {
+      "year": 2026,
+      "paper_name": "2026 Matriculation Examination (Paper 1 - Page 77)",
+      "section_a": {
+        "true_false": [
+          {
+            "no": "(i)",
+            "question": "The angular acceleration is equal to zero when there is no change in angular speed.",
+            "answer": true
+          },
+          {
+            "no": "(ii)",
+            "question": "The SI unit of viscosity is newton per metre squared.",
+            "answer": false
+          },
+          {
+            "no": "(iii)",
+            "question": "Flat plate collectors are the least common type of collector.",
+            "answer": false
+          },
+          {
+            "no": "(iv)",
+            "question": "A black object is a good absorber and a good radiator.",
+            "answer": true
+          },
+          {
+            "no": "(v)",
+            "question": "The retina is the light sensitive area of the cells, at the front of the eye.",
+            "answer": false
+          },
+          {
+            "no": "(vi)",
+            "question": "A capacitor consists of two conductors separated by a small distance.",
+            "answer": true
+          },
+          {
+            "no": "(vii)",
+            "question": "The practical unit of electrical energy is kilowatt hour.",
+            "answer": true
+          },
+          {
+            "no": "(viii)",
+            "question": "The lamps are connected in parallel in the lighting circuit.",
+            "answer": true
+          },
+          {
+            "no": "(ix)",
+            "question": "A photodiode converts light into electrical current.",
+            "answer": true
+          },
+          {
+            "no": "(x)",
+            "question": "Neutrons released from a fission reaction are slow neutrons.",
+            "answer": false
+          }
+        ],
+        "fill_in_the_blank": [
+          {
+            "no": "(i)",
+            "question": "The direction of tangential acceleration is always ______ to the circular path.",
+            "answer": "tangential"
+          },
+          {
+            "no": "(ii)",
+            "question": "An attractive force exists between the sun and the earth in a direction ______ to the path of the earth.",
+            "answer": "perpendicular"
+          },
+          {
+            "no": "(iii)",
+            "question": "A large amount of ______ energy is stored in the fossil fuels.",
+            "answer": "chemical"
+          },
+          {
+            "no": "(iv)",
+            "question": "A series of processes in which a system is brought back to its initial state is called a ______.",
+            "answer": "cycle"
+          },
+          {
+            "no": "(v)",
+            "question": "The SI units of Young's modulus and the bulk modulus are ______.",
+            "answer": "N m^-2 (or pascal, Pa)"
+          },
+          {
+            "no": "(vi)",
+            "question": "The human eye responds only to light having wavelengths between about 400 nm and ______.",
+            "answer": "700 nm"
+          },
+          {
+            "no": "(vii)",
+            "question": "______ coherent light is used in the double slits experiment.",
+            "answer": "Monochromatic"
+          },
+          {
+            "no": "(viii)",
+            "question": "Variable capacitors mostly use air as the ______ medium.",
+            "answer": "dielectric"
+          },
+          {
+            "no": "(ix)",
+            "question": "The equivalent capacitance of the capacitors connected in ______ is the sum of the capacitances of the individual capacitors.",
+            "answer": "parallel"
+          },
+          {
+            "no": "(x)",
+            "question": "In parallel connection of batteries, care must be taken that the terminals of the ______ polarity should be connected together.",
+            "answer": "same"
+          },
+          {
+            "no": "(xi)",
+            "question": "Mica is a good electrical ______ and can withstand very high temperature.",
+            "answer": "insulator"
+          },
+          {
+            "no": "(xii)",
+            "question": "In the alternating current the direction of the flow of electrons changes ______.",
+            "answer": "periodically"
+          },
+          {
+            "no": "(xiii)",
+            "question": "A modern light source that requires ______ voltages is the light emitting diode (LED).",
+            "answer": "low"
+          },
+          {
+            "no": "(xiv)",
+            "question": "A thermistor can convert changes in ______ into changes in electric current.",
+            "answer": "temperature"
+          },
+          {
+            "no": "(xv)",
+            "question": "______ relativity is most useful in the field of nuclear physics.",
+            "answer": "Special"
+          }
+        ],
+        "choose": [
+          {
+            "no": "(i)",
+            "question": "Centrifugal pump converts mechanical energy into ____ energy by the use of centrifugal force acting on the fluid.",
+            "options": {
+              "A": "hydraulic",
+              "B": "electrical",
+              "C": "chemical"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(ii)",
+            "question": "Adhesion refers to forces between molecules of ____ substances.",
+            "options": {
+              "A": "same",
+              "B": "different",
+              "C": "normal"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(iii)",
+            "question": "Non-renewable energy sources are available only in ____ supply.",
+            "options": {
+              "A": "limited",
+              "B": "unlimited",
+              "C": "constant"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(iv)",
+            "question": "An isothermal process occurs at a constant ____.",
+            "options": {
+              "A": "pressure",
+              "B": "volume",
+              "C": "temperature"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(v)",
+            "question": "The speed of sound is ____ in solids than liquids and gases.",
+            "options": {
+              "A": "lower",
+              "B": "higher",
+              "C": "smaller"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(vi)",
+            "question": "____ is a defect of vision in which near objects are seen clearly, but objects far away are blurry.",
+            "options": {
+              "A": "Farsightedness",
+              "B": "Nearsightedness",
+              "C": "Blindness"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(vii)",
+            "question": "The bright and dark fringes in a diffraction pattern are created by ____ of diffracted light waves.",
+            "options": {
+              "A": "interference",
+              "B": "reflection",
+              "C": "refraction"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(viii)",
+            "question": "____ can also be used in a time-dependent circuit (timer circuit).",
+            "options": {
+              "A": "Inductors",
+              "B": "Resistors",
+              "C": "Capacitors"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(ix)",
+            "question": "The value of dielectric constant of vacuum is ____.",
+            "options": {
+              "A": "zero",
+              "B": "one",
+              "C": "two"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(x)",
+            "question": "A refrigerator has an electrical power ranging from 100 W to ____.",
+            "options": {
+              "A": "250 W",
+              "B": "2000 W",
+              "C": "1200 W"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(xi)",
+            "question": "The SI unit of magnetic field strength is the ____.",
+            "options": {
+              "A": "ampere per metre",
+              "B": "weber",
+              "C": "tesla"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(xii)",
+            "question": "A generator converts ____ energy into electrical energy.",
+            "options": {
+              "A": "chemical",
+              "B": "mechanical",
+              "C": "thermal"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xiii)",
+            "question": "LDR consists of a disc of ____ material on its surface with two electrodes.",
+            "options": {
+              "A": "insulator",
+              "B": "semiconductor",
+              "C": "conductor"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xiv)",
+            "question": "____ are massless and move at the speed of light in vacuum.",
+            "options": {
+              "A": "Neutrons",
+              "B": "Photons",
+              "C": "Electrons"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xv)",
+            "question": "Treatment with radiation is known as ____.",
+            "options": {
+              "A": "radioactivity",
+              "B": "radiotherapy",
+              "C": "radiography"
+            },
+            "answer": "B"
+          }
+        ]
+      }
+    },
+    {
+      "year": 2026,
+      "paper_name": "2026 Matriculation Examination (Paper 2 - Page 81)",
+      "section_a": {
+        "true_false": [
+          {
+            "no": "(i)",
+            "question": "The direction of earth's angular velocity vector is along the axis joining its poles.",
+            "answer": true
+          },
+          {
+            "no": "(ii)",
+            "question": "A fluid with low viscosity flows easily.",
+            "answer": true
+          },
+          {
+            "no": "(iii)",
+            "question": "The sun emits the maximum irradiance in the infrared region of the spectrum.",
+            "answer": false
+          },
+          {
+            "no": "(iv)",
+            "question": "Heat conduction occurs only in a liquid or a gas, never in a solid.",
+            "answer": false
+          },
+          {
+            "no": "(v)",
+            "question": "In the terrestrial telescope a convex lens is used as an eyepiece to produce an erect final image.",
+            "answer": false
+          },
+          {
+            "no": "(vi)",
+            "question": "The dielectric constant of water is larger than that of vacuum.",
+            "answer": true
+          },
+          {
+            "no": "(vii)",
+            "question": "A small amount of argon is filled in an electric light bulb.",
+            "answer": true
+          },
+          {
+            "no": "(viii)",
+            "question": "The SI unit of magnetic flux density is the weber (Wb).",
+            "answer": false
+          },
+          {
+            "no": "(ix)",
+            "question": "NAND gate produces a '0' when both inputs are '1'.",
+            "answer": true
+          },
+          {
+            "no": "(x)",
+            "question": "Gamma rays can be stopped by a thick sheet of paper.",
+            "answer": false
+          }
+        ],
+        "fill_in_the_blank": [
+          {
+            "no": "(i)",
+            "question": "An object of mass 2 kg moves in a circle with radius 0.5 m at constant speed of 3 m s^-1. The net force directed toward the center is ______ N.",
+            "answer": "36"
+          },
+          {
+            "no": "(ii)",
+            "question": "The angular speed is the ______ for all points on a rotating circular plate.",
+            "answer": "same"
+          },
+          {
+            "no": "(iii)",
+            "question": "The ______ energy is produced by the difference in sea levels.",
+            "answer": "tidal"
+          },
+          {
+            "no": "(iv)",
+            "question": "______ of an object depends to a large extent on how shiny it is.",
+            "answer": "Emissivity"
+          },
+          {
+            "no": "(v)",
+            "question": "The pitch of a sound is determined by its ______.",
+            "answer": "frequency"
+          },
+          {
+            "no": "(vi)",
+            "question": "The compound microscope has at least ______ convex lenses.",
+            "answer": "two"
+          },
+          {
+            "no": "(vii)",
+            "question": "______ light is used in Young's double-slit experiment.",
+            "answer": "Monochromatic"
+          },
+          {
+            "no": "(viii)",
+            "question": "The electrical energy W stored in the capacitor is given, in terms of charge Q and potential difference V, by ______.",
+            "answer": "1/2 QV"
+          },
+          {
+            "no": "(ix)",
+            "question": "A 1200 W electric kettle is used for 50 minutes. The electricity consumed is ______ kWh.",
+            "answer": "1"
+          },
+          {
+            "no": "(x)",
+            "question": "1 kWh of electrical energy is equal to ______ J.",
+            "answer": "3.6 × 10^6"
+          },
+          {
+            "no": "(xi)",
+            "question": "In the lighting circuit there are only two wires, live and ______.",
+            "answer": "neutral"
+          },
+          {
+            "no": "(xii)",
+            "question": "______ law gives the magnitude of the induced emf in electromagnetic induction.",
+            "answer": "Faraday's"
+          },
+          {
+            "no": "(xiii)",
+            "question": "A transducer contains ______ element and transduction element.",
+            "answer": "sensing"
+          },
+          {
+            "no": "(xiv)",
+            "question": "The resistance of ______ decreases as the light level increases.",
+            "answer": "LDR"
+          },
+          {
+            "no": "(xv)",
+            "question": "An inertial frame is a frame of reference that has no ______.",
+            "answer": "acceleration"
+          }
+        ],
+        "choose": [
+          {
+            "no": "(i)",
+            "question": "A cyclist moves along a curved track. To avoid slipping, the cyclist must ____.",
+            "options": {
+              "A": "lean outward",
+              "B": "stand straight",
+              "C": "lean inward"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(ii)",
+            "question": "What makes a small insect able to walk on the surface of water?",
+            "options": {
+              "A": "viscosity",
+              "B": "surface tension",
+              "C": "water pressure"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(iii)",
+            "question": "What is the main source of geothermal energy?",
+            "options": {
+              "A": "sun",
+              "B": "earth's interior",
+              "C": "ocean currents"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(iv)",
+            "question": "Heat conduction occurs most rapidly in ____.",
+            "options": {
+              "A": "metals",
+              "B": "wood",
+              "C": "air"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(v)",
+            "question": "How does the intensity of a wave I vary with its amplitude A?",
+            "options": {
+              "A": "I ∝ A^2",
+              "B": "I ∝ A^3",
+              "C": "I ∝ 1/A"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(vi)",
+            "question": "Which wavelength corresponds to the maximum sensitivity of the human eye under daylight?",
+            "options": {
+              "A": "450 nm (blue)",
+              "B": "555 nm (green)",
+              "C": "700 nm (red)"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(vii)",
+            "question": "Slits per unit length in a diffraction grating is called ____.",
+            "options": {
+              "A": "grating constant",
+              "B": "grating element",
+              "C": "grating frequency"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(viii)",
+            "question": "The product of the resistance and the ____ is called the time constant of a capacitor charging or discharging process.",
+            "options": {
+              "A": "capacitance",
+              "B": "inductance",
+              "C": "voltage"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(ix)",
+            "question": "When the distance between the two parallel plates of a capacitor is doubled, the capacitance becomes ____ of its initial value.",
+            "options": {
+              "A": "20%",
+              "B": "50%",
+              "C": "80%"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(x)",
+            "question": "The resultant emf of two batteries in ____ is the difference between the individual emfs.",
+            "options": {
+              "A": "series opposing",
+              "B": "series aiding",
+              "C": "parallel"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(xi)",
+            "question": "The current from the output of a telephone charger is ____.",
+            "options": {
+              "A": "AC",
+              "B": "DC",
+              "C": "both AC and DC"
+            },
+            "answer": "B"
+          },
+          {
+            "no": "(xii)",
+            "question": "In parallel connection of batteries, the terminals of the ____ should be connected together.",
+            "options": {
+              "A": "opposite polarity",
+              "B": "mixed polarity",
+              "C": "same polarity"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(xiii)",
+            "question": "LEDs do not directly produce ____ light.",
+            "options": {
+              "A": "red",
+              "B": "blue",
+              "C": "white"
+            },
+            "answer": "C"
+          },
+          {
+            "no": "(xiv)",
+            "question": "Activity of a radioactive sample ____ with time.",
+            "options": {
+              "A": "decreases",
+              "B": "increases",
+              "C": "does not change"
+            },
+            "answer": "A"
+          },
+          {
+            "no": "(xv)",
+            "question": "Time dilation becomes significant when the speed of the system ____.",
+            "options": {
+              "A": "is close to the speed of light",
+              "B": "is zero",
+              "C": "is very low"
+            },
+            "answer": "A"
+          }
+        ]
+      }
+    }
+  ]
+}
