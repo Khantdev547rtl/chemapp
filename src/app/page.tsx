@@ -60,8 +60,8 @@ import {
   Sparkles,
   Bell,
   FlaskConical,
-  Atom,
-} from 'lucide-react';
+  Atom, Info } from 'lucide-react';
+import AboutAppModal from '@/components/AboutAppModal';
 
 interface ActiveQuiz {
   title: string;
@@ -231,6 +231,7 @@ function shuffleList<T>(list: T[]): T[] {
 }
 
 export default function Home() {
+  const [showAbout, setShowAbout] = useState(false);
 
 const [physics2Terms, setPhysics2Terms] = useState<any[]>([]);
 useEffect(() => {
@@ -724,9 +725,9 @@ useEffect(() => {
             Loading Study Bank...
           </p>
         </div>
-      </div>
-    );
-  }
+</div>
+  );
+}
 
   if (activePhysicsQuiz) {
     return (
@@ -825,25 +826,7 @@ useEffect(() => {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => void handleEnableOutOfAppNoti()}
-              title={`Auto Alarm: ${formattedAutoAlarm} daily`}
-              className="liquid-glass-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold"
-            >
-              <Bell className="w-3.5 h-3.5 text-[var(--ios-accent)]" />
-              <span className="hidden md:inline">Auto Alarm {formattedAutoAlarm}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleToggleMute}
-              aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
-              title={muted ? 'Sound Muted' : 'Sound On'}
-              className="w-9 h-9 rounded-full ios-glass flex items-center justify-center text-[var(--ios-text-secondary)] hover:text-[var(--ios-text)] transition"
-            >
-              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            </button>
+            
 
             <button
               type="button"
@@ -853,6 +836,14 @@ useEffect(() => {
               <GraduationCap className="w-4 h-4" />
               <span className="hidden sm:inline">Exam Mode</span>
             </button>
+          <button
+            type="button"
+            onClick={() => setShowAbout(true)}
+            className="liquid-glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold"
+          >
+            <Info className="w-3.5 h-3.5 text-[var(--ios-accent)]" />
+            About
+          </button>
 
             <button
               type="button"
@@ -1606,6 +1597,8 @@ useEffect(() => {
           </div>
         </nav>
       </div>
+      {showAbout && <AboutAppModal onClose={() => setShowAbout(false)} />}
+
     </div>
   );
 }
